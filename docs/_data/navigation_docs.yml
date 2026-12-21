@@ -11,6 +11,7 @@
   - instant-period
   - period-algebra
   - format-specifier
+  - calendar-period-conversion
 
 - title: Architecture
   docs:

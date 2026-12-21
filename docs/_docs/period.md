@@ -21,6 +21,8 @@ The start belongs to the period and the exclusive end does not. Empty periods ar
 not valid, so `EndDateExclusive` must be after `StartDate`. This representation does
 not require a time zone or a conversion to `DateTime`.
 
+Use [Calendar period conversion]({{ '/docs/calendar-period-conversion/' | relative_url }}) to resolve any period to canonical date bounds or to instant bounds in an explicit time zone.
+
 ## Types implementing IPeriod
 
 The following types implement the `IPeriod` interface:
