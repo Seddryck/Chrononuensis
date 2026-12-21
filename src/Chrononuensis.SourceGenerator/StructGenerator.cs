@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using Chrononuensis.SourceGenerator.Definitions;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using Scriban;
 using YamlDotNet.Serialization;
@@ -127,10 +127,10 @@ public class StructGenerator : IIncrementalGenerator
                         ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
                             "CHRONO001",
                             "YAML Parsing Error",
-                            $"Error parsing YAML file: {ex.Message}",
+                            "Error parsing YAML file '{0}': {1}",
                             "ChronoYamlGenerator",
                             DiagnosticSeverity.Error,
-                            true), Location.None));
+                            true), Location.None, textFile.Path, ex.Message));
                     }
                 }
             }
@@ -148,29 +148,55 @@ public class StructGenerator : IIncrementalGenerator
         var names = new HashSet<string>();
         foreach (var definition in definitions)
         {
-            if (definition is null || string.IsNullOrWhiteSpace(definition.Name) || !names.Add(definition.Name))
-                throw new ArgumentException("Each struct must have a unique name.");
-            if (definition.Parts is null || definition.Parts.Count == 0)
-                throw new ArgumentException($"Struct '{definition.Name}' requires parts.");
-            if (string.IsNullOrWhiteSpace(definition.Default))
-                throw new ArgumentException($"Struct '{definition.Name}' requires a default format.");
-            var partNames = new HashSet<string>();
-            foreach (var part in definition.Parts)
-            {
-                if (part is null || string.IsNullOrWhiteSpace(part.Name) || string.IsNullOrWhiteSpace(part.Type) || !partNames.Add(part.Name))
-                    throw new ArgumentException($"Struct '{definition.Name}' requires unique part names and types.");
-                if (part.Min > part.Max || part.Modulo <= 0)
-                    throw new ArgumentException($"Struct '{definition.Name}' has invalid bounds or modulo for '{part.Name}'.");
-            }
-            if (definition.Period is { } period &&
-                (period.ByYear is { } count
-                    ? count <= 0 || 12 % count != 0 || definition.Parts.Count != 2
-                    : (string.IsNullOrWhiteSpace(period.First) && string.IsNullOrWhiteSpace(period.Year))
-                        || (string.IsNullOrWhiteSpace(period.EndExclusive) && string.IsNullOrWhiteSpace(period.Year))
-                        || period.YearDuration <= 0))
-                throw new ArgumentException($"Struct '{definition.Name}' requires valid period bounds.");
+            if (definition is null || !SyntaxFacts.IsValidIdentifier(definition.Name) || !names.Add(definition.Name))
+                throw new ArgumentException("Each struct must have a unique, valid name.");
+            ValidateParts(definition);
+            ValidatePeriod(definition);
         }
         return definitions;
+    }
+
+    private static void ValidateParts(StructDefinition definition)
+    {
+        if (definition.Parts is null || definition.Parts.Count is < 1 or > 2)
+            throw new ArgumentException($"Struct '{definition.Name}' requires one or two parts.");
+        if (string.IsNullOrWhiteSpace(definition.Default))
+            throw new ArgumentException($"Struct '{definition.Name}' requires a default format.");
+
+        var partNames = new HashSet<string>();
+        foreach (var part in definition.Parts)
+        {
+            if (part is null || !SyntaxFacts.IsValidIdentifier(part.Name) || !partNames.Add(part.Name))
+                throw new ArgumentException($"Struct '{definition.Name}' requires unique, valid part names.");
+            if (part.Type != "int")
+                throw new ArgumentException($"Struct '{definition.Name}' requires int part types.");
+            ValidatePartBounds(definition.Name, part);
+        }
+    }
+
+    private static void ValidatePartBounds(string structName, StructPart part)
+    {
+        var hasMaximum = part.Max.HasValue || !string.IsNullOrWhiteSpace(part.MaxF);
+        if (part.Min.HasValue != hasMaximum || part.Min > part.Max || part.Modulo <= 0)
+            throw new ArgumentException($"Struct '{structName}' has invalid bounds or modulo for '{part.Name}'.");
+    }
+
+    private static void ValidatePeriod(StructDefinition definition)
+    {
+        if (definition.Period is not { } period)
+            return;
+        if (period.ByYear is { } count)
+        {
+            if (count <= 0 || 12 % count != 0 || definition.Parts.Count != 2)
+                throw new ArgumentException($"Struct '{definition.Name}' requires valid periods per year.");
+            return;
+        }
+
+        var hasYear = !string.IsNullOrWhiteSpace(period.Year);
+        var hasStart = !string.IsNullOrWhiteSpace(period.First) || hasYear;
+        var hasEnd = !string.IsNullOrWhiteSpace(period.EndExclusive) || hasYear;
+        if (!hasStart || !hasEnd || period.YearDuration <= 0)
+            throw new ArgumentException($"Struct '{definition.Name}' requires valid period bounds.");
     }
 
     internal static string GenerateStruct(StructDefinition structDefinition)

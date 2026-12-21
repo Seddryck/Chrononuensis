@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using Chrononuensis.SourceGenerator.Definitions;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using Scriban;
 using YamlDotNet.Serialization.NamingConventions;
@@ -57,10 +58,10 @@ public class TokenGenerator : IIncrementalGenerator
                         ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
                             "CHRONO001",
                             "YAML Parsing Error",
-                            $"Error parsing YAML file: {ex.Message}",
+                            "Error parsing YAML file '{0}': {1}",
                             "ChronoYamlGenerator",
                             DiagnosticSeverity.Error,
-                            true), Location.None));
+                            true), Location.None, textFile.Path, ex.Message));
                     }
                 }
             }
@@ -76,19 +77,27 @@ public class TokenGenerator : IIncrementalGenerator
         if (definitions is null || definitions.Count == 0)
             throw new ArgumentException("Token schema must contain at least one group.");
         var groups = new HashSet<string>();
+        var patterns = new HashSet<string>();
         foreach (var definition in definitions)
         {
-            if (definition is null || string.IsNullOrWhiteSpace(definition.Group) || !groups.Add(definition.Group))
-                throw new ArgumentException("Each token group must have a unique name.");
-            if (definition.Members is null || definition.Members.Count == 0)
-                throw new ArgumentException($"Token group '{definition.Group}' requires members.");
-            foreach (var member in definition.Members)
-            {
-                if (member is null || string.IsNullOrWhiteSpace(member.Name) || string.IsNullOrWhiteSpace(member.Pattern))
-                    throw new ArgumentException($"Token group '{definition.Group}' requires member names and patterns.");
-            }
+            if (definition is null || !SyntaxFacts.IsValidIdentifier(definition.Group) || !groups.Add(definition.Group))
+                throw new ArgumentException("Each token group must have a unique, valid name.");
+            ValidateMembers(definition, patterns);
         }
         return definitions;
+    }
+
+    private static void ValidateMembers(TokenDefinition definition, HashSet<string> patterns)
+    {
+        if (definition.Members is null || definition.Members.Count == 0)
+            throw new ArgumentException($"Token group '{definition.Group}' requires members.");
+        foreach (var member in definition.Members)
+        {
+            if (member is null || !SyntaxFacts.IsValidIdentifier(member.Name) || string.IsNullOrWhiteSpace(member.Pattern))
+                throw new ArgumentException($"Token group '{definition.Group}' requires valid member names and patterns.");
+            if (!patterns.Add(member.Pattern))
+                throw new ArgumentException($"Duplicate token pattern '{member.Pattern}' in group '{definition.Group}'.");
+        }
     }
 
     internal string GenerateToken(string group, TokenMember token)

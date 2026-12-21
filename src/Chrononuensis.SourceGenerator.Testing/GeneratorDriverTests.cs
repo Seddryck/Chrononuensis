@@ -54,9 +54,18 @@ public class GeneratorDriverTests
     [TestCase("Structs.yml", "[]", "definition")]
     [TestCase("Structs.yml", "- name: Example\n  default: x\n  parts: [{ name: Value }]", "types")]
     [TestCase("Structs.yml", "- name: Example\n  default: x\n  parts: [{ name: Value, type: int }]\n  period: {}", "period bounds")]
+    [TestCase("Structs.yml", "- name: null", "name")]
+    [TestCase("Structs.yml", "- name: bad-name", "name")]
+    [TestCase("Structs.yml", "- name: Example\n  default: x\n  parts: [{ name: Value, type: int, min: 1 }]", "bounds")]
+    [TestCase("Structs.yml", "- name: Example\n  default: x\n  parts: [{ name: Value, type: int, min: 5, max: 1 }]", "bounds")]
     [TestCase("Tokens.yml", "[", "Error parsing YAML file")]
+    [TestCase("Tokens.yml", "- group: null", "name")]
+    [TestCase("Tokens.yml", "- group: bad-name", "name")]
+    [TestCase("Tokens.yml", "- group: Example\n  members: [{ name: null, pattern: x }]", "names")]
     [TestCase("Tokens.yml", "- group: Example", "members")]
     [TestCase("Tokens.yml", "- group: Example\n  members: [{ name: Digit }]", "pattern")]
+    [TestCase("Tokens.yml", "- group: Example\n  members: [{ name: Digit, pattern: x }, { name: Extra, pattern: x }]", "Duplicate token pattern")]
+    [TestCase("Tokens.yml", "- group: First\n  members: [{ name: Digit, pattern: x }]\n- group: Second\n  members: [{ name: Digit, pattern: x }]", "Duplicate token pattern")]
     [TestCase("Tokens.yml", "", "schema")]
     [TestCase("Tokens.yml", "[]", "group")]
     public void InvalidSchema_ReportsActionableDiagnostic(string name, string yaml, string expectedMessage)
@@ -72,7 +81,7 @@ public class GeneratorDriverTests
         Assert.That(result.Diagnostics, Has.Length.EqualTo(1));
         Assert.That(result.Diagnostics.Single().Id, Is.EqualTo("CHRONO001"));
         Assert.That(result.Diagnostics.Single().Severity, Is.EqualTo(DiagnosticSeverity.Error));
-        Assert.That(result.Diagnostics.Single().GetMessage(), Does.Contain(expectedMessage).IgnoreCase);
+        Assert.That(result.Diagnostics.Single().GetMessage(), Does.Contain(name).And.Contain(expectedMessage).IgnoreCase);
     }
 
     private sealed class SchemaFile(string path, string content) : AdditionalText

@@ -15,13 +15,13 @@ public class PeriodInvariantTests
     {
         var date = new DateOnly(year, 1, 1).AddDays(year % 365);
         var month = date.Month;
-        var quarter = (month - 1) / 3 + 1;
-        var semester = (month - 1) / 6 + 1;
+        var quarter = ((month - 1) / 3) + 1;
+        var semester = ((month - 1) / 6) + 1;
         var isoYear = ISOWeek.GetYear(date.ToDateTime(TimeOnly.MinValue));
         var week = ISOWeek.GetWeekOfYear(date.ToDateTime(TimeOnly.MinValue));
         var decade = year / 10 * 10;
-        var century = (year - 1) / 100 + 1;
-        var olympiad = year % 9 + 1;
+        var century = ((year - 1) / 100) + 1;
+        var olympiad = (year % 9) + 1;
         var roman = new[] { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX" }[olympiad - 1];
 
         Check(new Year(year), new Year(year).AddYear(1), year.ToString("D4", Culture));
@@ -48,6 +48,7 @@ public class PeriodInvariantTests
             Assert.That(parsedUtf8, Is.EqualTo(value));
             Assert.That(parsed.GetHashCode(), Is.EqualTo(value.GetHashCode()));
             Assert.That(value.Equals((IPeriod)sameBounds), Is.True);
+            Assert.That(sameBounds.Equals((IPeriod)value), Is.True);
             Assert.That(value.GetHashCode(), Is.EqualTo(sameBounds.GetHashCode()));
             Assert.That(value.CompareTo(next), Is.LessThan(0));
             Assert.That(next.CompareTo(value), Is.GreaterThan(0));
@@ -55,6 +56,7 @@ public class PeriodInvariantTests
             Assert.That(value.Contains(sameBounds), Is.True);
             Assert.That(value.Intersect(sameBounds), Is.EqualTo(sameBounds));
             Assert.That(value.Meets(next), Is.True);
+            Assert.That(next.Meets(value), Is.True);
             Assert.That(value.Overlaps(next), Is.False);
             Assert.That(value.Intersect(next), Is.Null);
             Assert.That(value.Precedes(next), Is.True);
@@ -96,7 +98,9 @@ public class PeriodInvariantTests
             Assert.That(() => new YearWeek(2021, 53), Throws.TypeOf<ArgumentOutOfRangeException>());
             Assert.That(() => new YearMonth(2020, 0), Throws.TypeOf<ArgumentOutOfRangeException>());
             Assert.That(() => new YearMonth(2020, 13), Throws.TypeOf<ArgumentOutOfRangeException>());
+            Assert.That(() => new YearQuarter(2020, 0), Throws.TypeOf<ArgumentOutOfRangeException>());
             Assert.That(() => new YearQuarter(2020, 5), Throws.TypeOf<ArgumentOutOfRangeException>());
+            Assert.That(() => new YearSemester(2020, 0), Throws.TypeOf<ArgumentOutOfRangeException>());
             Assert.That(() => new YearSemester(2020, 3), Throws.TypeOf<ArgumentOutOfRangeException>());
             Assert.That(() => new Olympiad(0), Throws.TypeOf<ArgumentOutOfRangeException>());
             Assert.That(() => new Olympiad(41), Throws.TypeOf<ArgumentOutOfRangeException>());
@@ -146,6 +150,8 @@ public class PeriodInvariantTests
         Assert.That(YearMonth.TryParse("invalid", Culture, out var month), Is.False);
         Assert.That(month.Year, Is.Zero);
         Assert.That(month.Month, Is.Zero);
+        Assert.That(default(MonthDay).Month, Is.Zero);
+        Assert.That(default(MonthDay).Day, Is.Zero);
         Assert.That(default(YearDay).DayOfYear, Is.Zero);
         Assert.That(default(YearWeek).Week, Is.Zero);
         Assert.That(default(YearQuarter).Quarter, Is.Zero);
