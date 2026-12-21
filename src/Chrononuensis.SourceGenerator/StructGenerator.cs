@@ -29,121 +29,148 @@ public class StructGenerator : IIncrementalGenerator
                 if (textFile.Path.EndsWith("structs.yml", StringComparison.OrdinalIgnoreCase))
                 {
                     var yamlContent = textFile.GetText(ctx.CancellationToken)?.ToString();
-                    if (!string.IsNullOrWhiteSpace(yamlContent))
+                    try
                     {
-                        try
+                        var structs = ParseYaml(yamlContent);
+
+                        foreach (var structDefinition in structs)
                         {
-                            var structs = ParseYaml(yamlContent!);
-
-                            foreach (var structDefinition in structs)
+                            try
                             {
-                                try
-                                {
-                                    var generatedCode = GenerateStruct(structDefinition);
-                                    ctx.AddSource($"{structDefinition.Name}.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
-                                }
-                                catch (Exception ex)
-                                {
-                                    ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
-                                        "CHRONO002",
-                                        "Source Generator Error",
-                                        $"Error generating {structDefinition.Name}.g.cs: {ex.Message}",
-                                        "ChronoYamlGenerator",
-                                        DiagnosticSeverity.Error,
-                                        true), Location.None));
-                                }
+                                var generatedCode = GenerateStruct(structDefinition);
+                                ctx.AddSource($"{structDefinition.Name}.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
+                            }
+                            catch (Exception ex)
+                            {
+                                ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
+                                    "CHRONO002",
+                                    "Source Generator Error",
+                                    $"Error generating {structDefinition.Name}.g.cs: {ex.Message}",
+                                    "ChronoYamlGenerator",
+                                    DiagnosticSeverity.Error,
+                                    true), Location.None));
+                            }
 
-                                try
-                                {
-                                    var generatedCode = GenerateExtension(structDefinition);
-                                    ctx.AddSource($"{structDefinition.Name}Extension.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
-                                }
-                                catch (Exception ex)
-                                {
-                                    ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
-                                        "CHRONO003",
-                                        "Source Generator Error",
-                                        $"Error generating {structDefinition.Name}Extension.g.cs: {ex.Message}",
-                                        "ChronoYamlGenerator",
-                                        DiagnosticSeverity.Error,
-                                        true), Location.None));
-                                }
+                            try
+                            {
+                                var generatedCode = GenerateExtension(structDefinition);
+                                ctx.AddSource($"{structDefinition.Name}Extension.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
+                            }
+                            catch (Exception ex)
+                            {
+                                ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
+                                    "CHRONO003",
+                                    "Source Generator Error",
+                                    $"Error generating {structDefinition.Name}Extension.g.cs: {ex.Message}",
+                                    "ChronoYamlGenerator",
+                                    DiagnosticSeverity.Error,
+                                    true), Location.None));
+                            }
 
-                                try
+                            try
+                            {
+                                if (structDefinition.Period is not null)
                                 {
-                                    if (structDefinition.Period is not null)
-                                    {
-                                        var generatedCode = GeneratePeriod(structDefinition);
-                                        ctx.AddSource($"{structDefinition.Name}.Period.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
-                                    }
-                                }
-                                catch (Exception ex)
-                                {
-                                    ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
-                                        "CHRONO005",
-                                        "Source Generator Error",
-                                        $"Error generating {structDefinition.Name}.Period.g.cs: {ex.Message}",
-                                        "ChronoYamlGenerator",
-                                        DiagnosticSeverity.Error,
-                                        true), Location.None));
-                                }
-
-                                try
-                                {
-                                    if (structDefinition.Period is not null)
-                                    {
-                                        var generatedCode = GeneratePeriodMethods(structDefinition);
-                                        ctx.AddSource($"{structDefinition.Name}.Period.Methods.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
-                                    }
-                                }
-                                catch (Exception ex)
-                                {
-                                    ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
-                                        "CHRONO006",
-                                        "Source Generator Error",
-                                        $"Error generating {structDefinition.Name}.Period.Methods.g.cs: {ex.Message}",
-                                        "ChronoYamlGenerator",
-                                        DiagnosticSeverity.Error,
-                                        true), Location.None));
-                                }
-
-                                try
-                                {
-                                    var generatedCode = GenerateParser(structDefinition);
-                                    ctx.AddSource($"{structDefinition.Name}Parser.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
-                                }
-                                catch (Exception ex)
-                                {
-                                    ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
-                                        "CHRONO004",
-                                        "Source Generator Error",
-                                        $"Error generating {structDefinition.Name}Parser.g.cs: {ex.Message}",
-                                        "ChronoYamlGenerator",
-                                        DiagnosticSeverity.Error,
-                                        true), Location.None));
+                                    var generatedCode = GeneratePeriod(structDefinition);
+                                    ctx.AddSource($"{structDefinition.Name}.Period.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
                                 }
                             }
+                            catch (Exception ex)
+                            {
+                                ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
+                                    "CHRONO005",
+                                    "Source Generator Error",
+                                    $"Error generating {structDefinition.Name}.Period.g.cs: {ex.Message}",
+                                    "ChronoYamlGenerator",
+                                    DiagnosticSeverity.Error,
+                                    true), Location.None));
+                            }
+
+                            try
+                            {
+                                if (structDefinition.Period is not null)
+                                {
+                                    var generatedCode = GeneratePeriodMethods(structDefinition);
+                                    ctx.AddSource($"{structDefinition.Name}.Period.Methods.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
+                                    "CHRONO006",
+                                    "Source Generator Error",
+                                    $"Error generating {structDefinition.Name}.Period.Methods.g.cs: {ex.Message}",
+                                    "ChronoYamlGenerator",
+                                    DiagnosticSeverity.Error,
+                                    true), Location.None));
+                            }
+
+                            try
+                            {
+                                var generatedCode = GenerateParser(structDefinition);
+                                ctx.AddSource($"{structDefinition.Name}Parser.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
+                            }
+                            catch (Exception ex)
+                            {
+                                ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
+                                    "CHRONO004",
+                                    "Source Generator Error",
+                                    $"Error generating {structDefinition.Name}Parser.g.cs: {ex.Message}",
+                                    "ChronoYamlGenerator",
+                                    DiagnosticSeverity.Error,
+                                    true), Location.None));
+                            }
                         }
-                        catch (Exception ex)
-                        {
-                            ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
-                                "CHRONO001",
-                                "YAML Parsing Error",
-                                $"Error parsing YAML file: {ex.Message}",
-                                "ChronoYamlGenerator",
-                                DiagnosticSeverity.Error,
-                                true), Location.None));
-                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
+                            "CHRONO001",
+                            "YAML Parsing Error",
+                            $"Error parsing YAML file: {ex.Message}",
+                            "ChronoYamlGenerator",
+                            DiagnosticSeverity.Error,
+                            true), Location.None));
                     }
                 }
             }
         });
     }
 
-    private static List<StructDefinition> ParseYaml(string yamlContent)
+    private static List<StructDefinition> ParseYaml(string? yamlContent)
     {
         var deserializer = new DeserializerBuilder().WithNamingConvention(CamelCaseNamingConvention.Instance).Build();
-        return deserializer.Deserialize<List<StructDefinition>>(yamlContent);
+        if (string.IsNullOrWhiteSpace(yamlContent))
+            throw new ArgumentException("Struct schema is empty.");
+        var definitions = deserializer.Deserialize<List<StructDefinition>>(yamlContent!);
+        if (definitions is null || definitions.Count == 0)
+            throw new ArgumentException("Struct schema must contain at least one definition.");
+        var names = new HashSet<string>();
+        foreach (var definition in definitions)
+        {
+            if (definition is null || string.IsNullOrWhiteSpace(definition.Name) || !names.Add(definition.Name))
+                throw new ArgumentException("Each struct must have a unique name.");
+            if (definition.Parts is null || definition.Parts.Count == 0)
+                throw new ArgumentException($"Struct '{definition.Name}' requires parts.");
+            if (string.IsNullOrWhiteSpace(definition.Default))
+                throw new ArgumentException($"Struct '{definition.Name}' requires a default format.");
+            var partNames = new HashSet<string>();
+            foreach (var part in definition.Parts)
+            {
+                if (part is null || string.IsNullOrWhiteSpace(part.Name) || string.IsNullOrWhiteSpace(part.Type) || !partNames.Add(part.Name))
+                    throw new ArgumentException($"Struct '{definition.Name}' requires unique part names and types.");
+                if (part.Min > part.Max || part.Modulo <= 0)
+                    throw new ArgumentException($"Struct '{definition.Name}' has invalid bounds or modulo for '{part.Name}'.");
+            }
+            if (definition.Period is { } period &&
+                (period.ByYear is { } count
+                    ? count <= 0 || 12 % count != 0 || definition.Parts.Count != 2
+                    : (string.IsNullOrWhiteSpace(period.First) && string.IsNullOrWhiteSpace(period.Year))
+                        || (string.IsNullOrWhiteSpace(period.EndExclusive) && string.IsNullOrWhiteSpace(period.Year))
+                        || period.YearDuration <= 0))
+                throw new ArgumentException($"Struct '{definition.Name}' requires valid period bounds.");
+        }
+        return definitions;
     }
 
     internal static string GenerateStruct(StructDefinition structDefinition)
