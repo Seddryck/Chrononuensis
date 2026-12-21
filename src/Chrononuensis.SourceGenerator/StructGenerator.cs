@@ -191,12 +191,16 @@ public class StructGenerator : IIncrementalGenerator
                 throw new ArgumentException($"Struct '{definition.Name}' requires valid periods per year.");
             return;
         }
+        ValidateDateBounds(definition.Name, period);
+    }
 
+    private static void ValidateDateBounds(string structName, StructPeriod period)
+    {
         var hasYear = !string.IsNullOrWhiteSpace(period.Year);
         var hasStart = !string.IsNullOrWhiteSpace(period.First) || hasYear;
         var hasEnd = !string.IsNullOrWhiteSpace(period.EndExclusive) || hasYear;
         if (!hasStart || !hasEnd || period.YearDuration <= 0)
-            throw new ArgumentException($"Struct '{definition.Name}' requires valid period bounds.");
+            throw new ArgumentException($"Struct '{structName}' requires valid period bounds.");
     }
 
     internal static string GenerateStruct(StructDefinition structDefinition)
