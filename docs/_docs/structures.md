@@ -10,7 +10,7 @@ Chrononuensis provides a set of **predefined structures** for parsing and repres
 
 ## Generated structures and parsers
 
-Each structure in this list has a public parser with the same name followed by `Parser`. With the exception of `MonthDay`, these structures implement [`IPeriod`](period.md). `MonthDay` is parsable but does not represent a continuous time span because it does not include a year.
+Each structure in this list has a public parser with the same name followed by `Parser`. With the exception of `MonthDay`, these structures implement [`IPeriod`]({{ '/docs/period/' | relative_url }}). `MonthDay` is parsable but does not represent a continuous time span because it does not include a year.
 
 {% for struct in site.data.structs %}
 ## {{ struct.name }}
@@ -39,6 +39,8 @@ Each structure in this list has a public parser with the same name followed by `
 </table>
 {% endfor %}
 
-## Hand-written period structure
+## Hand-written period types
 
-`CustomPeriod` implements [`IPeriod`](period.md) for an arbitrary inclusive range between two `DateOnly` values. It does not have a matching parser or a default format.
+`CustomPeriod` implements [`IPeriod`]({{ '/docs/period/' | relative_url }}) for an arbitrary half-open range between two `DateOnly` values. It does not have a matching parser or a default format.
+
+`InstantPeriod` represents a half-open range of instants with `DateTimeOffset` endpoints and supports sub-day precision. See [Instant periods]({{ '/docs/instant-period/' | relative_url }}) for its construction and offset policy.

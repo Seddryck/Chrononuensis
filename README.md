@@ -110,9 +110,9 @@ Chrononuensis provides generated structures and matching parsers for the followi
 | `YearDay` / `YearDayParser` | Yes |
 | `MonthDay` / `MonthDayParser` | No; without a year it does not identify a continuous time span |
 
-`CustomPeriod` is a hand-written `IPeriod` implementation for an arbitrary inclusive date range. It does not have a matching parser.
+`CustomPeriod` is a hand-written `IPeriod` implementation for an arbitrary half-open date range. `InstantPeriod` represents a half-open range of instants with sub-day precision. Neither has a matching parser.
 
-[Structure and parser details](https://seddryck.github.io/Chrononuensis/docs/structures/) · [Period details](https://seddryck.github.io/Chrononuensis/docs/period/)
+[Structure and parser details](https://seddryck.github.io/Chrononuensis/docs/structures/) · [Date periods](https://seddryck.github.io/Chrononuensis/docs/period/) · [Instant periods](https://seddryck.github.io/Chrononuensis/docs/instant-period/) · [Period relations and set operations](https://seddryck.github.io/Chrononuensis/docs/period-algebra/)
 
 ### List of supported format specifiers
 
