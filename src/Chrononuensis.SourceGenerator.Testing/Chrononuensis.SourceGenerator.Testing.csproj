@@ -1,4 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <None Include="../Chrononuensis.Core/**/*.cs" Exclude="../Chrononuensis.Core/obj/**;../Chrononuensis.Core/bin/**" Link="CoreSources/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Chrononuensis.Core/*.yml" Link="CoreSources/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Pidgin" Version="3.5.1" />
+  </ItemGroup>
 
   <ItemGroup>
     <Compile Remove="Expectations\AbbreviationMonthToken.cs" />

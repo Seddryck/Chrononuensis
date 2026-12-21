@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Text;
 using Chrononuensis.SourceGenerator.Definitions;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using Scriban;
 using YamlDotNet.Serialization.NamingConventions;
@@ -30,50 +31,73 @@ public class TokenGenerator : IIncrementalGenerator
                 if (textFile.Path.EndsWith("tokens.yml", StringComparison.OrdinalIgnoreCase))
                 {
                     var yamlContent = textFile.GetText(ctx.CancellationToken)?.ToString();
-                    if (!string.IsNullOrWhiteSpace(yamlContent))
+                    try
                     {
-                        try
+                        var tokens = ParseYaml(yamlContent);
+
+                        var generatedCode = GenerateTokenMapper(tokens.ToArray());
+                        ctx.AddSource("TokenMapper.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
+
+                        generatedCode = GenerateParserFactory(tokens.ToArray());
+                        ctx.AddSource("ParserFactory.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
+
+                        foreach (var tokenDef in tokens)
                         {
-                            var tokens = ParseYaml(yamlContent!);
+                            generatedCode = GenerateIToken(tokenDef.Group);
+                            ctx.AddSource($"I{tokenDef.Group}Token.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
 
-                            var generatedCode = GenerateTokenMapper(tokens.ToArray());
-                            ctx.AddSource("TokenMapper.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
-
-                            generatedCode = GenerateParserFactory(tokens.ToArray());
-                            ctx.AddSource("ParserFactory.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
-
-                            foreach (var tokenDef in tokens)
+                            foreach (var tokenMember in tokenDef.Members.Distinct(new TokenMemberComparer()))
                             {
-                                generatedCode = GenerateIToken(tokenDef.Group);
-                                ctx.AddSource($"I{tokenDef.Group}Token.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
-
-                                foreach (var tokenMember in tokenDef.Members.Distinct(new TokenMemberComparer()))
-                                {
-                                    generatedCode = GenerateToken(tokenDef.Group, tokenMember);
-                                    ctx.AddSource($"{tokenMember.Name}{tokenDef.Group}Token.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
-                                }
+                                generatedCode = GenerateToken(tokenDef.Group, tokenMember);
+                                ctx.AddSource($"{tokenMember.Name}{tokenDef.Group}Token.g.cs", SourceText.From(generatedCode, Encoding.UTF8));
                             }
                         }
-                        catch (Exception ex)
-                        {
-                            ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
-                                "CHRONO001",
-                                "YAML Parsing Error",
-                                $"Error parsing YAML file: {ex.Message}",
-                                "ChronoYamlGenerator",
-                                DiagnosticSeverity.Error,
-                                true), Location.None));
-                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        ctx.ReportDiagnostic(Diagnostic.Create(new DiagnosticDescriptor(
+                            "CHRONO001",
+                            "YAML Parsing Error",
+                            "Error parsing YAML file '{0}': {1}",
+                            "ChronoYamlGenerator",
+                            DiagnosticSeverity.Error,
+                            true), Location.None, textFile.Path, ex.Message));
                     }
                 }
             }
         });
     }
 
-    private static List<TokenDefinition> ParseYaml(string yamlContent)
+    private static List<TokenDefinition> ParseYaml(string? yamlContent)
     {
         var deserializer = new DeserializerBuilder().WithNamingConvention(CamelCaseNamingConvention.Instance).Build();
-        return deserializer.Deserialize<List<TokenDefinition>>(yamlContent);
+        if (string.IsNullOrWhiteSpace(yamlContent))
+            throw new ArgumentException("Token schema is empty.");
+        var definitions = deserializer.Deserialize<List<TokenDefinition>>(yamlContent!);
+        if (definitions is null || definitions.Count == 0)
+            throw new ArgumentException("Token schema must contain at least one group.");
+        var groups = new HashSet<string>();
+        var patterns = new HashSet<string>();
+        foreach (var definition in definitions)
+        {
+            if (definition is null || !SyntaxFacts.IsValidIdentifier(definition.Group) || !groups.Add(definition.Group))
+                throw new ArgumentException("Each token group must have a unique, valid name.");
+            ValidateMembers(definition, patterns);
+        }
+        return definitions;
+    }
+
+    private static void ValidateMembers(TokenDefinition definition, HashSet<string> patterns)
+    {
+        if (definition.Members is null || definition.Members.Count == 0)
+            throw new ArgumentException($"Token group '{definition.Group}' requires members.");
+        foreach (var member in definition.Members)
+        {
+            if (member is null || !SyntaxFacts.IsValidIdentifier(member.Name) || string.IsNullOrWhiteSpace(member.Pattern))
+                throw new ArgumentException($"Token group '{definition.Group}' requires valid member names and patterns.");
+            if (!patterns.Add(member.Pattern))
+                throw new ArgumentException($"Duplicate token pattern '{member.Pattern}' in group '{definition.Group}'.");
+        }
     }
 
     internal string GenerateToken(string group, TokenMember token)
