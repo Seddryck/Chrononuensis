@@ -1,62 +1,48 @@
-﻿#nullable enable
-
-using System.Globalization;
+#nullable enable
 
 namespace Chrononuensis;
 
 public readonly partial struct {{struct_name}} : IPeriod
 {
-    /// <summary>
-    /// Determines if this period fully contains another period.
-    /// </summary>
-    public bool Contains(IPeriod other) => 
-        StartDate <= other.StartDate && EndDateExclusive >= other.EndDateExclusive;
+    private PeriodBounds<DateOnly> Bounds => new(StartDate, EndDateExclusive);
 
-    /// <summary>
-    /// Determines if this period overlaps with another period.
-    /// </summary>
-    public bool Overlaps(IPeriod other) => 
-        StartDate < other.EndDateExclusive && EndDateExclusive > other.StartDate;
+    /// <inheritdoc/>
+    public bool Contains(DateOnly date) => Bounds.Contains(date);
+    /// <inheritdoc/>
+    public bool Contains(IPeriod other) => Bounds.Contains(other.GetBounds());
+    /// <inheritdoc/>
+    public bool StrictlyContains(IPeriod other) => Bounds.StrictlyContains(other.GetBounds());
+    /// <inheritdoc/>
+    public bool ContainedBy(IPeriod other) => other.GetBounds().Contains(Bounds);
+    /// <inheritdoc/>
+    public bool StrictlyContainedBy(IPeriod other) => other.GetBounds().StrictlyContains(Bounds);
+    /// <inheritdoc/>
+    public bool Overlaps(IPeriod other) => Bounds.Overlaps(other.GetBounds());
+    /// <inheritdoc/>
+    public bool StrictlyOverlaps(IPeriod other) => Bounds.StrictlyOverlaps(other.GetBounds());
+    /// <inheritdoc/>
+    public bool Meets(IPeriod other) => Bounds.Meets(other.GetBounds());
+    /// <inheritdoc/>
+    public bool Precedes(IPeriod other) => Bounds.Precedes(other.GetBounds());
+    /// <inheritdoc/>
+    public bool Succeeds(IPeriod other) => Bounds.Succeeds(other.GetBounds());
+    /// <inheritdoc/>
+    public bool ImmediatelyPrecedes(IPeriod other) => Bounds.ImmediatelyPrecedes(other.GetBounds());
+    /// <inheritdoc/>
+    public bool ImmediatelySucceeds(IPeriod other) => Bounds.ImmediatelySucceeds(other.GetBounds());
+    /// <inheritdoc/>
+    public bool StartsTogether(IPeriod other) => Bounds.StartsTogether(other.GetBounds());
+    /// <inheritdoc/>
+    public bool EndsTogether(IPeriod other) => Bounds.EndsTogether(other.GetBounds());
 
-    /// <summary>
-    /// Determines if this period meets another period (i.e., is adjacent without overlap).
-    /// </summary>
-    public bool Meets(IPeriod other) => 
-        EndDateExclusive == other.StartDate || other.EndDateExclusive == StartDate;
-
-    /// <summary>
-    /// Determines if this period is strictly before another.
-    /// </summary>
-    public bool Precedes(IPeriod other) => EndDateExclusive <= other.StartDate;
-
-    /// <summary>
-    /// Determines if this period is strictly after another.
-    /// </summary>
-    public bool Succeeds(IPeriod other) => StartDate >= other.EndDateExclusive;
-
-    /// <summary>
-    /// Returns the intersection of two periods if they overlap.
-    /// </summary>
-    public IPeriod? Intersect(IPeriod other) =>
-        Overlaps(other) 
-            ? new CustomPeriod(
-                new[] { StartDate, other.StartDate }.Max(),
-                new[] { EndDateExclusive, other.EndDateExclusive }.Min())
-            : null;
-
-    /// <summary>
-    /// Returns the span of two periods, merging them into the smallest enclosing period.
-    /// </summary>
-    public IPeriod Span(IPeriod other) =>
-        new CustomPeriod(
-            new[] { StartDate, other.StartDate }.Min(),
-            new[] { EndDateExclusive, other.EndDateExclusive }.Max());
-
-    /// <summary>
-    /// Determines the gap (number of days) between two non-overlapping periods.
-    /// </summary>
-    public int Gap(IPeriod other) =>
-        Overlaps(other) || Meets(other) ? 0 :
-        other.StartDate > StartDate ? other.StartDate.DayNumber - EndDateExclusive.DayNumber :
-        StartDate.DayNumber - other.EndDateExclusive.DayNumber;
+    /// <inheritdoc/>
+    public IPeriod? Intersect(IPeriod other) => Bounds.Intersect(other.GetBounds()).ToPeriod();
+    /// <inheritdoc/>
+    public IPeriod Span(IPeriod other) => Bounds.Span(other.GetBounds()).ToPeriod();
+    /// <inheritdoc/>
+    public IPeriod? LeftDifference(IPeriod other) => Bounds.LeftDifference(other.GetBounds()).ToPeriod();
+    /// <inheritdoc/>
+    public IPeriod? RightDifference(IPeriod other) => Bounds.RightDifference(other.GetBounds()).ToPeriod();
+    /// <inheritdoc/>
+    public int Gap(IPeriod other) => Bounds.Gap(other.GetBounds()).Days();
 }
