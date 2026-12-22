@@ -4,8 +4,6 @@
     <InternalsVisibleTo Include="Chrononuensis.Benchmarks" />
   </ItemGroup>
   <PropertyGroup>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
   <ItemGroup>
@@ -20,6 +18,8 @@
     <ProjectReference Include="..\Chrononuensis.SourceGenerator\Chrononuensis.SourceGenerator.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false"
+                      PrivateAssets="all"
+                      ExcludeAssets="all"
   />
   </ItemGroup>
   
@@ -37,11 +37,5 @@
     </EmbeddedResource>
   </ItemGroup>
 
-
-  <PropertyGroup>
-    <MSB3277WarningLevel>0</MSB3277WarningLevel>
-    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
-    <ResolveAssemblyReferenceSilent>true</ResolveAssemblyReferenceSilent>
-  </PropertyGroup>
 
 </Project>

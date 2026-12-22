@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text;
 using Chrononuensis.SourceGenerator.Definitions;
 using Microsoft.CodeAnalysis;

@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Pidgin;
+﻿using Pidgin;
 
 namespace Chrononuensis.Parsers.Internals;
 internal class WeekParser
