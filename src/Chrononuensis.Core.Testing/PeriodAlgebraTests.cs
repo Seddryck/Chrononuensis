@@ -163,6 +163,12 @@ public class PeriodAlgebraTests
             Assert.That(genericInstants.LeftDifference(y), Is.EqualTo(ExpectedInstants(left)));
             Assert.That(genericInstants.RightDifference(y), Is.EqualTo(ExpectedInstants(right)));
             Assert.That(genericInstants.Span(y), Is.EqualTo(ExpectedInstants(span)).And.TypeOf<InstantPeriod>());
+            IInstantPeriod instantDomain = x;
+            Assert.That(instantDomain.Intersect(y), Is.EqualTo(ExpectedInstants(shared)));
+            Assert.That(instantDomain.LeftDifference(y), Is.EqualTo(ExpectedInstants(left)));
+            Assert.That(instantDomain.RightDifference(y), Is.EqualTo(ExpectedInstants(right)));
+            Assert.That(instantDomain.Span(y), Is.EqualTo(ExpectedInstants(span)).And.TypeOf<InstantPeriod>());
+            Assert.That(instantDomain.Gap(y), Is.EqualTo(TimeSpan.FromTicks(gap)));
 
             Assert.That(dateIntersection, Is.EqualTo(ExpectedDates(shared)));
             Assert.That(dateLeft, Is.EqualTo(ExpectedDates(left)));

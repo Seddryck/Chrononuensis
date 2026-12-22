@@ -28,7 +28,7 @@ Use [Calendar period conversion]({{ '/docs/calendar-period-conversion/' | relati
 `IPeriod` is the common interface for non-empty half-open calendar and instant ranges.
 `IPeriod<T>` exposes the inclusive `Start`, exclusive `EndExclusive`, point containment, period equality, relations, and set operations
 with the boundary type preserved. `ICalendarPeriod` implements `IPeriod<DateOnly>`;
-`InstantPeriod` implements `IPeriod<DateTimeOffset>`.
+`IInstantPeriod` implements `IPeriod<DateTimeOffset>` and is implemented by `InstantPeriod`.
 
 This is a breaking API change. Replace existing calendar-specific `IPeriod` declarations,
 generic constraints, casts, equality operands and relation method signatures with
@@ -46,7 +46,7 @@ IPeriod<DateTimeOffset> instants = month.ToInstantPeriod(TimeZoneInfo.Utc);
 IPeriod[] periods = [dates, instants];
 ```
 
-`IPeriod<T>` compares periods within the same boundary type. Generic set operations return `IPeriod<T>` backed by the domain-specific `CustomPeriod` or `InstantPeriod`. Calendar periods also expose calendar properties and typed set-operation results. Calendar days (`int`) and instant duration (`TimeSpan`) remain domain-specific, as does `Gap`. Calendar-to-instant conversions require an explicit time zone.
+`IPeriod<T>` compares periods within the same boundary type. Generic set operations return `IPeriod<T>` backed by the domain-specific `CustomPeriod` or `InstantPeriod`. Both `ICalendarPeriod` and `IInstantPeriod` expose domain-specific properties and typed set-operation results. Calendar days (`int`) and instant duration (`TimeSpan`) remain domain-specific, as does `Gap`. Calendar-to-instant conversions require an explicit time zone.
 
 ## Types implementing ICalendarPeriod
 
