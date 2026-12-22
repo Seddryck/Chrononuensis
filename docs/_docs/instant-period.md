@@ -39,7 +39,7 @@ an offset explicitly and handle any ambiguous or invalid time according to their
 chosen time zone. A `DateTimeOffset` identifies an instant with its explicit offset
 and does not carry a time-zone identifier or apply regional daylight-saving rules.
 
-`InstantPeriod` is independent of `IPeriod` and has no implicit conversion from a
+`InstantPeriod` implements `IPeriod<DateTimeOffset>` and shares the common `IPeriod` abstraction with `ICalendarPeriod`. It has no implicit conversion from a
 calendar period. Converting calendar dates to instants requires an explicit time
 zone and its associated conversion policy.
 

@@ -7,7 +7,7 @@ public static class PeriodConversionExtensions
     /// <remarks>No time zone is required to resolve the date bounds.</remarks>
     /// <exception cref="ArgumentNullException">The period is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The date bounds do not form a non-empty period.</exception>
-    public static CustomPeriod ToDatePeriod(this IPeriod period)
+    public static CustomPeriod ToDatePeriod(this ICalendarPeriod period)
     {
         ArgumentNullException.ThrowIfNull(period);
         return new CustomPeriod(period.StartDate, period.EndDateExclusive);
@@ -18,7 +18,7 @@ public static class PeriodConversionExtensions
     /// <exception cref="ArgumentNullException">The period or time zone is null.</exception>
     /// <exception cref="InvalidOperationException">Either local midnight is invalid or ambiguous in the time zone.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The resolved bounds are outside the representable range or do not form a non-empty period.</exception>
-    public static InstantPeriod ToInstantPeriod(this IPeriod period, TimeZoneInfo timeZone)
+    public static InstantPeriod ToInstantPeriod(this ICalendarPeriod period, TimeZoneInfo timeZone)
     {
         ArgumentNullException.ThrowIfNull(timeZone);
         var datePeriod = period.ToDatePeriod();

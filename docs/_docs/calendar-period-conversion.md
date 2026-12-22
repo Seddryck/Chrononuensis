@@ -9,7 +9,7 @@ to resolve a calendar period in either domain.
 
 ## Resolve date boundaries
 
-`ToDatePeriod()` accepts any `IPeriod`, including a named Gregorian or ISO-week
+`ToDatePeriod()` accepts any `ICalendarPeriod`, including a named Gregorian or ISO-week
 period and a custom whole-day range. It returns a `CustomPeriod` with the same
 inclusive start and exclusive end. This conversion requires no time zone.
 
@@ -87,7 +87,7 @@ periods are rejected with `ArgumentOutOfRangeException`.
 
 ## Custom and fiscal calendar periods
 
-Any calendar whose period implements `IPeriod` uses the same conversion path. For
+Any calendar whose period implements `ICalendarPeriod` uses the same conversion path. For
 example, an end-labelled fiscal year starting April 1 can be represented using
 its resolved date boundaries.
 

@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System.Globalization;
 using Chrononuensis.Parsers;
@@ -107,9 +107,9 @@ public {{if is_period}}readonly {{end}}partial {{if is_period}}struct{{else}}rec
         };
 
     {{- if is_period }}
-    public bool Equals({{ struct_name }} other) => Equals((IPeriod)other);
+    public bool Equals({{ struct_name }} other) => Equals((ICalendarPeriod)other);
 
-    public override bool Equals(object? obj) => obj is IPeriod other && Equals(other);
+    public override bool Equals(object? obj) => obj is ICalendarPeriod other && Equals(other);
 
     public override int GetHashCode() => HashCode.Combine(StartDate, EndDateExclusive);
 

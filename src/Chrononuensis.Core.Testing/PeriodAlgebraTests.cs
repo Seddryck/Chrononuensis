@@ -19,8 +19,8 @@ public class PeriodAlgebraTests
     [TestCaseSource(nameof(NonEmptyRangePairs))]
     public void Relations_DateAndInstantPeriods_AgreeWithTruthTable(int startA, int endA, int startB, int endB)
     {
-        IPeriod a = Dates(startA, endA);
-        IPeriod b = Dates(startB, endB);
+        ICalendarPeriod a = Dates(startA, endA);
+        ICalendarPeriod b = Dates(startB, endB);
         var x = Instants(startA, endA);
         var y = Instants(startB, endB);
 
@@ -108,8 +108,8 @@ public class PeriodAlgebraTests
     [TestCaseSource(nameof(NonEmptyRangePairs))]
     public void SetOperations_DateAndInstantPeriods_PreserveSetAlgebra(int startA, int endA, int startB, int endB)
     {
-        IPeriod a = Dates(startA, endA);
-        IPeriod b = Dates(startB, endB);
+        ICalendarPeriod a = Dates(startA, endA);
+        ICalendarPeriod b = Dates(startB, endB);
         var x = Instants(startA, endA);
         var y = Instants(startB, endB);
         var pointsA = Enumerable.Range(startA, endA - startA).ToArray();
@@ -212,10 +212,10 @@ public class PeriodAlgebraTests
 
     private static CustomPeriod Dates(int start, int end) => new(DateOrigin.AddDays(start), DateOrigin.AddDays(end));
     private static InstantPeriod Instants(int start, int end) => new(InstantOrigin.AddTicks(start), InstantOrigin.AddTicks(end));
-    private static IPeriod? ExpectedDates(int[] points) => points.Length == 0 ? null : Dates(points.Min(), points.Max() + 1);
+    private static ICalendarPeriod? ExpectedDates(int[] points) => points.Length == 0 ? null : Dates(points.Min(), points.Max() + 1);
     private static InstantPeriod? ExpectedInstants(int[] points) => points.Length == 0 ? null : Instants(points.Min(), points.Max() + 1);
 
-    private static IEnumerable<int> DatePoints(IPeriod? period) => period is null
+    private static IEnumerable<int> DatePoints(ICalendarPeriod? period) => period is null
         ? [] : Enumerable.Range(period.StartDate.DayNumber - DateOrigin.DayNumber, period.Days);
 
     private static IEnumerable<int> InstantPoints(InstantPeriod? period) => period is null
