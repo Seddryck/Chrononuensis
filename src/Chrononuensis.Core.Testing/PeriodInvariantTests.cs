@@ -37,7 +37,7 @@ public class PeriodInvariantTests
     }
 
     private static void Check<T>(T value, T next, string input)
-        where T : struct, IPeriod, IComparable<T>, IParsable<T>, IUtf8SpanParsable<T>
+        where T : struct, ICalendarPeriod, IComparable<T>, IParsable<T>, IUtf8SpanParsable<T>
     {
         var parsed = T.Parse(input, Culture);
         var parsedUtf8 = T.Parse(Encoding.UTF8.GetBytes(input), Culture);
@@ -47,8 +47,8 @@ public class PeriodInvariantTests
             Assert.That(parsed, Is.EqualTo(value));
             Assert.That(parsedUtf8, Is.EqualTo(value));
             Assert.That(parsed.GetHashCode(), Is.EqualTo(value.GetHashCode()));
-            Assert.That(value.Equals((IPeriod)sameBounds), Is.True);
-            Assert.That(sameBounds.Equals((IPeriod)value), Is.True);
+            Assert.That(value.Equals((ICalendarPeriod)sameBounds), Is.True);
+            Assert.That(sameBounds.Equals((ICalendarPeriod)value), Is.True);
             Assert.That(value.GetHashCode(), Is.EqualTo(sameBounds.GetHashCode()));
             Assert.That(value.CompareTo(next), Is.LessThan(0));
             Assert.That(next.CompareTo(value), Is.GreaterThan(0));

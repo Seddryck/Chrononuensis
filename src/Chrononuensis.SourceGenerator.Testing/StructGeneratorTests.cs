@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using Chrononuensis.SourceGenerator.Definitions;
 using NUnit.Framework;
 
@@ -82,7 +82,7 @@ public class StructGeneratorTest
             Assert.That(output, Does.Contain("public int Year { get; } = Year;"));
             Assert.That(output, Does.Contain("public int Month { get; }")
                 .And.Not.Contain("public int Month { get; init; }"));
-            Assert.That(output, Does.Contain("public override bool Equals(object? obj) => obj is IPeriod other && Equals(other);"));
+            Assert.That(output, Does.Contain("public override bool Equals(object? obj) => obj is ICalendarPeriod other && Equals(other);"));
             Assert.That(output, Does.Contain("public override int GetHashCode() => HashCode.Combine(StartDate, EndDateExclusive);"));
         }
     }

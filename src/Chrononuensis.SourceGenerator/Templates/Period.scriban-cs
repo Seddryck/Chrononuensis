@@ -1,10 +1,10 @@
-﻿#nullable enable
+#nullable enable
 
 using System.Globalization;
 
 namespace Chrononuensis;
 
-public readonly partial struct {{struct_name}} : IPeriod
+public readonly partial struct {{struct_name}} : ICalendarPeriod
 {
     public int Days
         => EndDateExclusive.DayNumber - StartDate.DayNumber;
@@ -39,6 +39,6 @@ public readonly partial struct {{struct_name}} : IPeriod
     public DateTime UpperBound
         => EndDateExclusive.ToDateTime(TimeOnly.MinValue);
 
-    public bool Equals(IPeriod? other)
+    public bool Equals(ICalendarPeriod? other)
         => other is not null && StartDate == other.StartDate && EndDateExclusive == other.EndDateExclusive;
 }

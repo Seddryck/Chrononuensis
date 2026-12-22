@@ -107,8 +107,8 @@ public class CustomPeriodTests
     [Test]
     public void Equal_SameYearBounds_IsSymmetricAndHashCompatible()
     {
-        IPeriod custom = new CustomPeriod(new DateOnly(2024, 1, 1), new DateOnly(2025, 1, 1));
-        IPeriod year = new Year(2024);
+        ICalendarPeriod custom = new CustomPeriod(new DateOnly(2024, 1, 1), new DateOnly(2025, 1, 1));
+        ICalendarPeriod year = new Year(2024);
 
         using (Assert.EnterMultipleScope())
         {
@@ -121,8 +121,8 @@ public class CustomPeriodTests
     [Test]
     public void Equal_SameDayBounds_IsSymmetricAndHashCompatible()
     {
-        IPeriod custom = new CustomPeriod(new DateOnly(2024, 1, 1), new DateOnly(2024, 1, 2));
-        IPeriod day = new YearDay(2024, 1);
+        ICalendarPeriod custom = new CustomPeriod(new DateOnly(2024, 1, 1), new DateOnly(2024, 1, 2));
+        ICalendarPeriod day = new YearDay(2024, 1);
 
         using (Assert.EnterMultipleScope())
         {
@@ -149,9 +149,9 @@ public class CustomPeriodTests
     [Test]
     public void Equal_SameBounds_IsTransitive()
     {
-        IPeriod first = new CustomPeriod(new DateOnly(2024, 1, 1), new DateOnly(2024, 2, 1));
-        IPeriod second = new YearMonth(2024, 1);
-        IPeriod third = CustomPeriod.FromInclusiveDates(new DateOnly(2024, 1, 1), new DateOnly(2024, 1, 31));
+        ICalendarPeriod first = new CustomPeriod(new DateOnly(2024, 1, 1), new DateOnly(2024, 2, 1));
+        ICalendarPeriod second = new YearMonth(2024, 1);
+        ICalendarPeriod third = CustomPeriod.FromInclusiveDates(new DateOnly(2024, 1, 1), new DateOnly(2024, 1, 31));
 
         using (Assert.EnterMultipleScope())
         {
@@ -164,8 +164,8 @@ public class CustomPeriodTests
     [Test]
     public void Equal_DifferentBounds_IsSymmetric()
     {
-        IPeriod custom = new CustomPeriod(new DateOnly(2024, 1, 1), new DateOnly(2024, 2, 1));
-        IPeriod month = new YearMonth(2024, 2);
+        ICalendarPeriod custom = new CustomPeriod(new DateOnly(2024, 1, 1), new DateOnly(2024, 2, 1));
+        ICalendarPeriod month = new YearMonth(2024, 2);
 
         using (Assert.EnterMultipleScope())
         {
@@ -178,7 +178,7 @@ public class CustomPeriodTests
     public void Equal_OperatorsAreSymmetric()
     {
         var custom = new CustomPeriod(new DateOnly(2024, 1, 1), new DateOnly(2024, 2, 1));
-        IPeriod month = new YearMonth(2024, 1);
+        ICalendarPeriod month = new YearMonth(2024, 1);
 
         using (Assert.EnterMultipleScope())
         {

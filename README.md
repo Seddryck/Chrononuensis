@@ -97,7 +97,7 @@ var parser = new YearMonthParser();
 
 Chrononuensis provides generated structures and matching parsers for the following date-based information:
 
-| Structure and parser | Implements `IPeriod` |
+| Structure and parser | Implements `ICalendarPeriod` |
 |---|---|
 | `Century` / `CenturyParser` | Yes |
 | `Decade` / `DecadeParser` | Yes |
@@ -110,7 +110,7 @@ Chrononuensis provides generated structures and matching parsers for the followi
 | `YearDay` / `YearDayParser` | Yes |
 | `MonthDay` / `MonthDayParser` | No; without a year it does not identify a continuous time span |
 
-`CustomPeriod` is a hand-written `IPeriod` implementation for an arbitrary half-open date range. `InstantPeriod` represents a half-open range of instants with sub-day precision. Neither has a matching parser.
+`CustomPeriod` is a hand-written `ICalendarPeriod` implementation for an arbitrary half-open date range. `InstantPeriod` represents a half-open range of instants with sub-day precision. Both implement the common `IPeriod` abstraction through `IPeriod<DateOnly>` and `IPeriod<DateTimeOffset>`, respectively. Neither has a matching parser.
 
 [Structure and parser details](https://seddryck.github.io/Chrononuensis/docs/structures/) · [Date periods](https://seddryck.github.io/Chrononuensis/docs/period/) · [Instant periods](https://seddryck.github.io/Chrononuensis/docs/instant-period/) · [Period relations and set operations](https://seddryck.github.io/Chrononuensis/docs/period-algebra/)
 

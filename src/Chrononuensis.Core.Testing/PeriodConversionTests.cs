@@ -21,7 +21,7 @@ public class PeriodConversionTests
 
     [TestCaseSource(nameof(NamedPeriods))]
     [SetCulture("ar-SA")]
-    public void NamedPeriod_ResolvesToCanonicalDatesAndUtcInstants(IPeriod period, DateOnly start, DateOnly end)
+    public void NamedPeriod_ResolvesToCanonicalDatesAndUtcInstants(ICalendarPeriod period, DateOnly start, DateOnly end)
     {
         var dates = period.ToDatePeriod();
         var instants = period.ToInstantPeriod(TimeZoneInfo.Utc);
@@ -108,7 +108,7 @@ public class PeriodConversionTests
     {
         var fiscalStart = new DateOnly(2024, 4, 1);
         var fiscalEnd = new DateOnly(2025, 4, 1);
-        var fiscalPeriod = new Mock<IPeriod>(MockBehavior.Strict);
+        var fiscalPeriod = new Mock<ICalendarPeriod>(MockBehavior.Strict);
         fiscalPeriod.SetupGet(x => x.StartDate).Returns(fiscalStart);
         fiscalPeriod.SetupGet(x => x.EndDateExclusive).Returns(fiscalEnd);
         var custom = new CustomPeriod(fiscalStart, fiscalEnd);
@@ -141,8 +141,8 @@ public class PeriodConversionTests
     [Test]
     public void ToDateAndInstantPeriod_NullOrEmptyInputs_Throws()
     {
-        IPeriod missing = null!;
-        IPeriod empty = default(CustomPeriod);
+        ICalendarPeriod missing = null!;
+        ICalendarPeriod empty = default(CustomPeriod);
         var valid = new YearMonth(2024, 2);
 
         using (Assert.EnterMultipleScope())
