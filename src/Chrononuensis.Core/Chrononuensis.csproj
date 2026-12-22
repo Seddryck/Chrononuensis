@@ -18,6 +18,8 @@
     <ProjectReference Include="..\Chrononuensis.SourceGenerator\Chrononuensis.SourceGenerator.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false"
+                      PrivateAssets="all"
+                      ExcludeAssets="all"
   />
   </ItemGroup>
   
