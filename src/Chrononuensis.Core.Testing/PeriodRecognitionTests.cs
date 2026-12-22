@@ -24,14 +24,14 @@ public class PeriodRecognitionTests
     private static void CheckExact<T>(T expected, DateOnly start, DateOnly end)
         where T : struct, IRecognizablePeriod<T>
     {
-        IPeriod custom = new CustomPeriod(start, end);
+        ICalendarPeriod custom = new CustomPeriod(start, end);
         CheckConversion(custom, expected);
         CheckConversion(expected, expected);
         CheckMismatch<T>(new CustomPeriod(start.AddDays(-1), end));
         CheckMismatch<T>(new CustomPeriod(start, end.AddDays(1)));
     }
 
-    private static void CheckConversion<T>(IPeriod source, T expected)
+    private static void CheckConversion<T>(ICalendarPeriod source, T expected)
         where T : struct, IRecognizablePeriod<T>
     {
         using (Assert.EnterMultipleScope())
@@ -45,7 +45,7 @@ public class PeriodRecognitionTests
         }
     }
 
-    private static void CheckMismatch<T>(IPeriod period) where T : struct, IRecognizablePeriod<T>
+    private static void CheckMismatch<T>(ICalendarPeriod period) where T : struct, IRecognizablePeriod<T>
     {
         using (Assert.EnterMultipleScope())
         {
@@ -62,7 +62,7 @@ public class PeriodRecognitionTests
         CheckMismatch<YearMonth>(new YearQuarter(2025, 1));
         CheckMismatch<Olympiad>(new CustomPeriod(new DateOnly(1897, 1, 1), new DateOnly(1901, 1, 1)));
 
-        IPeriod period = new CustomPeriod(new DateOnly(2025, 2, 1), new DateOnly(2025, 5, 1));
+        ICalendarPeriod period = new CustomPeriod(new DateOnly(2025, 2, 1), new DateOnly(2025, 5, 1));
         Assert.That(period.TryTo<YearMonth>(out var result), Is.False);
         Assert.That(result.Year, Is.Zero);
         Assert.That(result.Month, Is.Zero);
@@ -88,7 +88,7 @@ public class PeriodRecognitionTests
     [Test]
     public void Recognize_NullSourceThrows()
     {
-        IPeriod? period = null;
+        ICalendarPeriod? period = null;
         using (Assert.EnterMultipleScope())
         {
             Assert.That(() => period!.Is<Year>(), Throws.TypeOf<ArgumentNullException>());

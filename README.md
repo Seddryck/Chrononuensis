@@ -128,3 +128,18 @@ Chrononuensis provides generated structures and matching parsers for the followi
 - Day: `d`, `dd`, `{d:RN}`, `{dd:RN}`
 
 [More info](https://seddryck.github.io/Chrononuensis/docs/format-specifier/)
+
+### Optional NodaTime integration
+
+Install `Chrononuensis.NodaTime` to shift calendar ranges by NodaTime periods.
+The core `Chrononuensis` package has no NodaTime dependency.
+
+```csharp
+using Chrononuensis;
+using Chrononuensis.Extensions;
+using NodaTime;
+
+ICalendarPeriod quarter = new YearQuarter(2025, 1);
+ICalendarPeriod shifted = quarter.Shift(Period.FromMonths(1));
+// [2025-02-01, 2025-05-01)
+```

@@ -1,7 +1,7 @@
 namespace Chrononuensis;
 
 /// <summary>Represents a structured calendar period with adjacent periods of the same type.</summary>
-public interface INavigablePeriod<TSelf> : IPeriod
+public interface INavigablePeriod<TSelf> : ICalendarPeriod
     where TSelf : struct, INavigablePeriod<TSelf>
 {
     /// <summary>Returns the immediately following period of the same type.</summary>

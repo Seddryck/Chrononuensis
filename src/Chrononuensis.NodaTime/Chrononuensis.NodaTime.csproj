@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Calendar period shifting with NodaTime for Chrononuensis.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NodaTime" Version="3.3.7" />
+    <ProjectReference Include="..\Chrononuensis.Core\Chrononuensis.csproj" />
+  </ItemGroup>
+</Project>

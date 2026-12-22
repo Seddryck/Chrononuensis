@@ -5,13 +5,13 @@ public static class PeriodConversionExtensions
 {
     /// <summary>Determines whether the source exactly matches the specified calendar period type.</summary>
     /// <exception cref="ArgumentNullException">The source period is null.</exception>
-    public static bool Is<TPeriod>(this IPeriod period)
+    public static bool Is<TPeriod>(this ICalendarPeriod period)
         where TPeriod : struct, IRecognizablePeriod<TPeriod>
         => period.TryTo<TPeriod>(out _);
 
     /// <summary>Attempts to convert the source into the specified calendar period type.</summary>
     /// <exception cref="ArgumentNullException">The source period is null.</exception>
-    public static bool TryTo<TPeriod>(this IPeriod period, out TPeriod result)
+    public static bool TryTo<TPeriod>(this ICalendarPeriod period, out TPeriod result)
         where TPeriod : struct, IRecognizablePeriod<TPeriod>
     {
         ArgumentNullException.ThrowIfNull(period);
@@ -21,7 +21,7 @@ public static class PeriodConversionExtensions
     /// <summary>Converts the source into the specified calendar period type when both boundaries match.</summary>
     /// <exception cref="ArgumentNullException">The source period is null.</exception>
     /// <exception cref="InvalidCastException">The source period does not exactly match the target type.</exception>
-    public static TPeriod To<TPeriod>(this IPeriod period)
+    public static TPeriod To<TPeriod>(this ICalendarPeriod period)
         where TPeriod : struct, IRecognizablePeriod<TPeriod>
     {
         if (period.TryTo<TPeriod>(out var result))
