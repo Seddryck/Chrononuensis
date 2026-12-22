@@ -82,6 +82,8 @@ public class PeriodAlgebraTests
         {
             Assert.That(dates, Is.EqualTo(expected));
             Assert.That(instants, Is.EqualTo(expected));
+            Assert.That(GenericRelations<DateOnly>(a, b), Is.EqualTo(expected));
+            Assert.That(GenericRelations<DateTimeOffset>(x, y), Is.EqualTo(expected));
             Assert.That(a.Equals(b), Is.EqualTo(b.Equals(a)));
             Assert.That(a.Contains(b), Is.EqualTo(b.ContainedBy(a)));
             Assert.That(a.StrictlyContains(b), Is.EqualTo(b.StrictlyContainedBy(a)));
@@ -104,6 +106,26 @@ public class PeriodAlgebraTests
             Assert.That(x.EndsTogether(y), Is.EqualTo(y.EndsTogether(x)));
         }
     }
+
+    private static Dictionary<string, bool> GenericRelations<T>(IPeriod<T> a, IPeriod<T> b)
+        where T : IComparable<T>
+        => new()
+        {
+            ["Equal"] = a.Equals(b),
+            ["Contains"] = a.Contains(b),
+            ["StrictlyContains"] = a.StrictlyContains(b),
+            ["ContainedBy"] = a.ContainedBy(b),
+            ["StrictlyContainedBy"] = a.StrictlyContainedBy(b),
+            ["Overlaps"] = a.Overlaps(b),
+            ["StrictlyOverlaps"] = a.StrictlyOverlaps(b),
+            ["Precedes"] = a.Precedes(b),
+            ["Succeeds"] = a.Succeeds(b),
+            ["ImmediatelyPrecedes"] = a.ImmediatelyPrecedes(b),
+            ["ImmediatelySucceeds"] = a.ImmediatelySucceeds(b),
+            ["Meets"] = a.Meets(b),
+            ["StartsTogether"] = a.StartsTogether(b),
+            ["EndsTogether"] = a.EndsTogether(b)
+        };
 
     [TestCaseSource(nameof(NonEmptyRangePairs))]
     public void SetOperations_DateAndInstantPeriods_PreserveSetAlgebra(int startA, int endA, int startB, int endB)
@@ -131,6 +153,17 @@ public class PeriodAlgebraTests
 
         using (Assert.EnterMultipleScope())
         {
+            IPeriod<DateOnly> genericDates = a;
+            IPeriod<DateTimeOffset> genericInstants = x;
+            Assert.That(genericDates.Intersect(b), Is.EqualTo(ExpectedDates(shared)));
+            Assert.That(genericDates.LeftDifference(b), Is.EqualTo(ExpectedDates(left)));
+            Assert.That(genericDates.RightDifference(b), Is.EqualTo(ExpectedDates(right)));
+            Assert.That(genericDates.Span(b), Is.EqualTo(ExpectedDates(span)).And.TypeOf<CustomPeriod>());
+            Assert.That(genericInstants.Intersect(y), Is.EqualTo(ExpectedInstants(shared)));
+            Assert.That(genericInstants.LeftDifference(y), Is.EqualTo(ExpectedInstants(left)));
+            Assert.That(genericInstants.RightDifference(y), Is.EqualTo(ExpectedInstants(right)));
+            Assert.That(genericInstants.Span(y), Is.EqualTo(ExpectedInstants(span)).And.TypeOf<InstantPeriod>());
+
             Assert.That(dateIntersection, Is.EqualTo(ExpectedDates(shared)));
             Assert.That(dateLeft, Is.EqualTo(ExpectedDates(left)));
             Assert.That(dateRight, Is.EqualTo(ExpectedDates(right)));

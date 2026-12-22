@@ -20,6 +20,9 @@ public interface ICalendarPeriod : IPeriod<DateOnly>, IEquatable<ICalendarPeriod
     DateOnly IPeriod<DateOnly>.Start => StartDate;
     DateOnly IPeriod<DateOnly>.EndExclusive => EndDateExclusive;
 
+    IPeriod<DateOnly> IPeriod<DateOnly>.CreatePeriod(DateOnly start, DateOnly endExclusive)
+        => new CustomPeriod(start, endExclusive);
+
     /// <summary>Gets the total number of dates within the period.</summary>
     int Days { get; }
 
@@ -34,48 +37,6 @@ public interface ICalendarPeriod : IPeriod<DateOnly>, IEquatable<ICalendarPeriod
 
     /// <summary>Gets the exclusive end date as a midnight <see cref="DateTime"/> compatibility value.</summary>
     DateTime UpperBound { get; }
-
-    /// <summary>Determines whether the date belongs to the half-open period.</summary>
-    bool IPeriod<DateOnly>.Contains(DateOnly date) => this.GetBounds().Contains(date);
-
-    /// <summary>Determines whether this period includes every date of the other period.</summary>
-    bool Contains(ICalendarPeriod other);
-
-    /// <summary>Determines whether this period contains the other and their bounds differ.</summary>
-    bool StrictlyContains(ICalendarPeriod other) => this.GetBounds().StrictlyContains(other.GetBounds());
-
-    /// <summary>Determines whether the other period contains this period.</summary>
-    bool ContainedBy(ICalendarPeriod other) => other.GetBounds().Contains(this.GetBounds());
-
-    /// <summary>Determines whether the other period properly contains this period.</summary>
-    bool StrictlyContainedBy(ICalendarPeriod other) => other.GetBounds().StrictlyContains(this.GetBounds());
-
-    /// <summary>Determines whether the periods share any dates.</summary>
-    bool Overlaps(ICalendarPeriod other);
-
-    /// <summary>Determines whether the periods overlap and neither contains the other.</summary>
-    bool StrictlyOverlaps(ICalendarPeriod other) => this.GetBounds().StrictlyOverlaps(other.GetBounds());
-
-    /// <summary>Determines whether either period immediately precedes the other.</summary>
-    bool Meets(ICalendarPeriod other);
-
-    /// <summary>Determines whether this period ends on or before the other's start.</summary>
-    bool Precedes(ICalendarPeriod other);
-
-    /// <summary>Determines whether this period starts on or after the other's end.</summary>
-    bool Succeeds(ICalendarPeriod other);
-
-    /// <summary>Determines whether this period's exclusive end equals the other's start.</summary>
-    bool ImmediatelyPrecedes(ICalendarPeriod other) => this.GetBounds().ImmediatelyPrecedes(other.GetBounds());
-
-    /// <summary>Determines whether this period's start equals the other's exclusive end.</summary>
-    bool ImmediatelySucceeds(ICalendarPeriod other) => this.GetBounds().ImmediatelySucceeds(other.GetBounds());
-
-    /// <summary>Determines whether the periods have the same inclusive start.</summary>
-    bool StartsTogether(ICalendarPeriod other) => this.GetBounds().StartsTogether(other.GetBounds());
-
-    /// <summary>Determines whether the periods have the same exclusive end.</summary>
-    bool EndsTogether(ICalendarPeriod other) => this.GetBounds().EndsTogether(other.GetBounds());
 
     /// <summary>Returns the shared dates, or null when the periods do not overlap.</summary>
     ICalendarPeriod? Intersect(ICalendarPeriod other);

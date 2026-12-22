@@ -4,7 +4,7 @@ tags: [quick-start]
 ---
 
 [Date periods]({{ '/docs/period/' | relative_url }}) (`ICalendarPeriod`) and [instant periods]({{ '/docs/instant-period/' | relative_url }}) (`InstantPeriod`) use the same
-half-open algebra. The following definitions apply to non-empty periods
+half-open algebra exposed on `IPeriod<T>`. Generic equality, containment, relations, intersection, span, and differences are available for both `IPeriod<DateOnly>` and `IPeriod<DateTimeOffset>`. The following definitions apply to non-empty periods
 `A = [a, b)` and `B = [c, d)`, where `a < b` and `c < d`. All comparisons
 are between dates or between UTC instants in the respective domain.
 
@@ -50,7 +50,7 @@ have the same interval meaning across the two domains.
 | `RightDifference` | `[max(a, d), b)` if non-empty, otherwise `null` |
 | `Gap` | `max(0, c - b, a - d)` in whole days for date periods or elapsed `TimeSpan` for instant periods |
 
-Date-valued operations return `ICalendarPeriod` values implemented by `CustomPeriod`.
+Generic set operations return `IPeriod<T>`, implemented by `CustomPeriod` for dates or `InstantPeriod` for instants. Date-valued calendar-specific overloads return `ICalendarPeriod` values implemented by `CustomPeriod`.
 Instant-valued operations return `InstantPeriod`. Intersection and span are
 commutative, the span contains both operands, and gap is symmetric. The left
 difference, intersection and right difference partition A into disjoint pieces.

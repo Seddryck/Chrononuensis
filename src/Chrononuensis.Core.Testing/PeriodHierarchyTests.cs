@@ -57,6 +57,16 @@ public class PeriodHierarchyTests
             new DateTimeOffset(2025, 2, 1, 0, 0, 0, TimeSpan.Zero));
         using (Assert.EnterMultipleScope())
         {
+            IPeriod<DateOnly> typedCalendar = (ICalendarPeriod)calendar;
+            IPeriod<DateOnly> typedSameCalendar = (ICalendarPeriod)sameCalendar;
+            IPeriod<DateTimeOffset> typedInstant = (InstantPeriod)instant;
+            IPeriod<DateTimeOffset> offsetInstant = new InstantPeriod(
+                typedInstant.Start.ToOffset(TimeSpan.FromHours(2)), typedInstant.EndExclusive.ToOffset(TimeSpan.FromHours(2)));
+            Assert.That(typedCalendar.Equals(typedSameCalendar), Is.True);
+            Assert.That(typedSameCalendar.Equals(typedCalendar), Is.True);
+            Assert.That(typedInstant.Equals(offsetInstant), Is.True);
+            Assert.That(typedCalendar.Equals(null), Is.False);
+            Assert.That(typedInstant.Equals(null), Is.False);
             Assert.That(calendar.Equals(sameCalendar), Is.True);
             Assert.That(sameCalendar.Equals(calendar), Is.True);
             Assert.That(calendar.Equals(instant), Is.False);

@@ -12,6 +12,9 @@ public sealed record InstantPeriod : IPeriod<DateTimeOffset>, IComparable<Instan
     /// <summary>Gets the exclusive end instant in UTC.</summary>
     public DateTimeOffset EndExclusive { get; }
 
+    IPeriod<DateTimeOffset> IPeriod<DateTimeOffset>.CreatePeriod(DateTimeOffset start, DateTimeOffset endExclusive)
+        => new InstantPeriod(start, endExclusive);
+
     /// <summary>Gets the elapsed time between the two instants.</summary>
     public TimeSpan Duration => EndExclusive - Start;
 
