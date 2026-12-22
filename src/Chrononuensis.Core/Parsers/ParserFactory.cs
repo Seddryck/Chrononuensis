@@ -2,7 +2,6 @@ using System.Collections.Frozen;
 using Chrononuensis.Formats.Tokens;
 using Chrononuensis.Parsers.Internals;
 using Pidgin;
-using Tokens = Chrononuensis.Formats.Tokens;
 
 namespace Chrononuensis.Parsers;
 internal partial class ParserFactory
@@ -33,19 +32,19 @@ internal partial class ParserFactory
 
     private Parser<char, int>? CreateProviderDependent(FormatToken token)
     {
-        if (token == Tokens.Year.DigitOn2YearToken.Instance)
+        if (token == Formats.Tokens.Year.DigitOn2YearToken.Instance)
             return Internals.YearParser.CreateDigitOn2(_options.YearNormalizer);
 
-        if (token == Tokens.Year.RomanNumeralShortYearToken.Instance)
+        if (token == Formats.Tokens.Year.RomanNumeralShortYearToken.Instance)
             return Internals.YearParser.CreateRomanNumeralShort(_options.YearNormalizer);
 
-        if (token == Tokens.Decade.DigitOn2DecadeToken.Instance)
+        if (token == Formats.Tokens.Decade.DigitOn2DecadeToken.Instance)
             return Internals.DecadeParser.CreateDigitOn2(_options.DecadeNormalizer);
 
-        if (token == Tokens.Month.AbbreviationMonthToken.Instance)
+        if (token == Formats.Tokens.Month.AbbreviationMonthToken.Instance)
             return MonthParser.CreateAbbreviation(_options.DateTimeFormat);
 
-        if (token == Tokens.Month.LabelMonthToken.Instance)
+        if (token == Formats.Tokens.Month.LabelMonthToken.Instance)
             return MonthParser.CreateLabel(_options.DateTimeFormat);
 
         return null;

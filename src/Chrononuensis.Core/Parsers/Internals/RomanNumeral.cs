@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.Metadata;
-using System.Text;
-using System.Threading.Tasks;
-using Pidgin;
+﻿using Pidgin;
 using static Pidgin.Parser;
 
 namespace Chrononuensis.Parsers.Internals;

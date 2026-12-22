@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Chrononuensis.SourceGenerator.Definitions;
+﻿namespace Chrononuensis.SourceGenerator.Definitions;
 internal class TokenMember
 {
     public string Name { get; set; } = string.Empty;

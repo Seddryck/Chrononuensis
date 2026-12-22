@@ -1,8 +1,5 @@
 using System.Collections.Frozen;
-using System.Collections.Generic;
-using Tokens = Chrononuensis.Formats.Tokens;
 using Chrononuensis.Formats.Tokens;
-using Chrononuensis.Parsers.Internals;
 
 namespace Chrononuensis.Parsers;
 
@@ -13,7 +10,7 @@ internal partial class ParserFactory
         var mappings = new Dictionary<FormatToken, Mapping>();
         {{~ for token in tokens ~}}
         {{~ for member in token.members ~}}
-        mappings.TryAdd(Tokens.{{ token.group }}.{{ member.name }}{{ token.group }}Token.Instance, new Mapping(Parsers.Internals.{{ token.group }}Parser.{{ member.name }}));
+        mappings.TryAdd(Formats.Tokens.{{ token.group }}.{{ member.name }}{{ token.group }}Token.Instance, new Mapping(Internals.{{ token.group }}Parser.{{ member.name }}));
         {{~ end ~}}
         {{~ if !for.last ~}}
 
