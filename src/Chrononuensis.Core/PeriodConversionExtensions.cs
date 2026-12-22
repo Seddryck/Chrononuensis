@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Chrononuensis.Extensions;
 
 /// <summary>Recognizes and converts date periods using their canonical bounds and explicit time-zone rules.</summary>
@@ -27,7 +29,7 @@ public static class PeriodConversionExtensions
         if (period.TryTo<TPeriod>(out var result))
             return result;
 
-        throw new InvalidCastException(FormattableString.Invariant(
+        throw new InvalidCastException(string.Create(CultureInfo.InvariantCulture,
             $"The period [{period.StartDate:yyyy-MM-dd}, {period.EndDateExclusive:yyyy-MM-dd}[ does not represent a {typeof(TPeriod).Name}."));
     }
 

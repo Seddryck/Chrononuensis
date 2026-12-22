@@ -31,7 +31,7 @@ public readonly partial struct YearQuarter : INavigablePeriod<YearQuarter>
     public YearQuarter Navigate(int count)
     {
         var date = StartDate.AddMonths(PeriodNavigation.Scale(count, 3));
-        return PeriodNavigation.Validate(new YearQuarter(date.Year, (date.Month - 1) / 3 + 1));
+        return PeriodNavigation.Validate(new YearQuarter(date.Year, ((date.Month - 1) / 3) + 1));
     }
 }
 
@@ -43,7 +43,7 @@ public readonly partial struct YearSemester : INavigablePeriod<YearSemester>
     public YearSemester Navigate(int count)
     {
         var date = StartDate.AddMonths(PeriodNavigation.Scale(count, 6));
-        return PeriodNavigation.Validate(new YearSemester(date.Year, (date.Month - 1) / 6 + 1));
+        return PeriodNavigation.Validate(new YearSemester(date.Year, ((date.Month - 1) / 6) + 1));
     }
 }
 
@@ -89,7 +89,7 @@ public readonly partial struct Century : INavigablePeriod<Century>
     public Century Navigate(int count)
     {
         var date = StartDate.AddYears(PeriodNavigation.Scale(count, 100));
-        return PeriodNavigation.Validate(new Century((date.Year - 1) / 100 + 1));
+        return PeriodNavigation.Validate(new Century(((date.Year - 1) / 100) + 1));
     }
 }
 
