@@ -10,7 +10,7 @@ Examples:
 - `FY2025`: April 1, 2024 – March 31, 2025
 - `Week 5 of 2025`: January 29 – February 4, 2025
 
-In Chrononuensis, whole-day calendar periods implement the interface `IPeriod`. Their canonical
+In Chrononuensis, whole-day calendar periods implement the interface `ICalendarPeriod`. Their canonical
 date-domain representation is a non-empty half-open range:
 
 ```text
@@ -23,9 +23,34 @@ not require a time zone or a conversion to `DateTime`.
 
 Use [Calendar period conversion]({{ '/docs/calendar-period-conversion/' | relative_url }}) to resolve any period to canonical date bounds or to instant bounds in an explicit time zone.
 
-## Types implementing IPeriod
+## Common period abstraction and migration
 
-The following types implement the `IPeriod` interface:
+`IPeriod` is the common interface for non-empty half-open calendar and instant ranges.
+`IPeriod<T>` exposes the inclusive `Start`, exclusive `EndExclusive`, point containment, period equality, relations, and set operations
+with the boundary type preserved. `ICalendarPeriod` implements `IPeriod<DateOnly>`;
+`IInstantPeriod` implements `IPeriod<DateTimeOffset>` and is implemented by `InstantPeriod`.
+
+This is a breaking API change. Replace existing calendar-specific `IPeriod` declarations,
+generic constraints, casts, equality operands and relation method signatures with
+`ICalendarPeriod`. The existing calendar properties and algebra remain available on it.
+Code that needs the typed bounds, containment, equality, relations, or set operations can use `IPeriod<DateOnly>`
+or `IPeriod<DateTimeOffset>`; code that simply stores either domain can use `IPeriod`.
+Custom implementations of the previous calendar interface must now implement `ICalendarPeriod`.
+
+```csharp
+using Chrononuensis.Extensions;
+
+ICalendarPeriod month = new YearMonth(2025, 1);
+IPeriod<DateOnly> dates = month;
+IPeriod<DateTimeOffset> instants = month.ToInstantPeriod(TimeZoneInfo.Utc);
+IPeriod[] periods = [dates, instants];
+```
+
+`IPeriod<T>` compares periods within the same boundary type. Generic set operations return `IPeriod<T>` backed by the domain-specific `CustomPeriod` or `InstantPeriod`. Both `ICalendarPeriod` and `IInstantPeriod` expose domain-specific properties and typed set-operation results. Calendar days (`int`) and instant duration (`TimeSpan`) remain domain-specific, as does `Gap`. Calendar-to-instant conversions require an explicit time zone.
+
+## Types implementing ICalendarPeriod
+
+The following types implement the `ICalendarPeriod` interface:
 
 - Century
 - Decade
@@ -40,11 +65,11 @@ The following types implement the `IPeriod` interface:
 
 Each of these types provides a structured way to represent specific time intervals.
 
-`MonthDay` and its parser are supported, but `MonthDay` does not implement `IPeriod` because a month and day without a year do not identify a continuous time span. See [Structures]({{ '/docs/structures/' | relative_url }}) for the complete structure and parser inventory.
+`MonthDay` and its parser are supported, but `MonthDay` does not implement `ICalendarPeriod` because a month and day without a year do not identify a continuous time span. See [Structures]({{ '/docs/structures/' | relative_url }}) for the complete structure and parser inventory.
 
 ## Properties
 
-All types implementing `IPeriod` expose the following properties:
+All types implementing `ICalendarPeriod` expose the following properties:
 
 ### Days
 
@@ -126,7 +151,7 @@ The upper bound of Q1 2025 is April 1, 2025, at midnight, meaning the period run
 
 ## Equality
 
-All supported `IPeriod` implementations compare by their resolved canonical bounds.
+All supported `ICalendarPeriod` implementations compare by their resolved canonical bounds.
 For example, a `YearMonth` and a `CustomPeriod` representing the same half-open range
 are equal and have the same hash code, regardless of their concrete types.
 

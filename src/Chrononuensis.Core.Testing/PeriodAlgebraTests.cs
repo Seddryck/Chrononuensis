@@ -19,8 +19,8 @@ public class PeriodAlgebraTests
     [TestCaseSource(nameof(NonEmptyRangePairs))]
     public void Relations_DateAndInstantPeriods_AgreeWithTruthTable(int startA, int endA, int startB, int endB)
     {
-        IPeriod a = Dates(startA, endA);
-        IPeriod b = Dates(startB, endB);
+        ICalendarPeriod a = Dates(startA, endA);
+        ICalendarPeriod b = Dates(startB, endB);
         var x = Instants(startA, endA);
         var y = Instants(startB, endB);
 
@@ -82,6 +82,8 @@ public class PeriodAlgebraTests
         {
             Assert.That(dates, Is.EqualTo(expected));
             Assert.That(instants, Is.EqualTo(expected));
+            Assert.That(GenericRelations<DateOnly>(a, b), Is.EqualTo(expected));
+            Assert.That(GenericRelations<DateTimeOffset>(x, y), Is.EqualTo(expected));
             Assert.That(a.Equals(b), Is.EqualTo(b.Equals(a)));
             Assert.That(a.Contains(b), Is.EqualTo(b.ContainedBy(a)));
             Assert.That(a.StrictlyContains(b), Is.EqualTo(b.StrictlyContainedBy(a)));
@@ -105,11 +107,31 @@ public class PeriodAlgebraTests
         }
     }
 
+    private static Dictionary<string, bool> GenericRelations<T>(IPeriod<T> a, IPeriod<T> b)
+        where T : IComparable<T>
+        => new()
+        {
+            ["Equal"] = a.Equals(b),
+            ["Contains"] = a.Contains(b),
+            ["StrictlyContains"] = a.StrictlyContains(b),
+            ["ContainedBy"] = a.ContainedBy(b),
+            ["StrictlyContainedBy"] = a.StrictlyContainedBy(b),
+            ["Overlaps"] = a.Overlaps(b),
+            ["StrictlyOverlaps"] = a.StrictlyOverlaps(b),
+            ["Precedes"] = a.Precedes(b),
+            ["Succeeds"] = a.Succeeds(b),
+            ["ImmediatelyPrecedes"] = a.ImmediatelyPrecedes(b),
+            ["ImmediatelySucceeds"] = a.ImmediatelySucceeds(b),
+            ["Meets"] = a.Meets(b),
+            ["StartsTogether"] = a.StartsTogether(b),
+            ["EndsTogether"] = a.EndsTogether(b)
+        };
+
     [TestCaseSource(nameof(NonEmptyRangePairs))]
     public void SetOperations_DateAndInstantPeriods_PreserveSetAlgebra(int startA, int endA, int startB, int endB)
     {
-        IPeriod a = Dates(startA, endA);
-        IPeriod b = Dates(startB, endB);
+        ICalendarPeriod a = Dates(startA, endA);
+        ICalendarPeriod b = Dates(startB, endB);
         var x = Instants(startA, endA);
         var y = Instants(startB, endB);
         var pointsA = Enumerable.Range(startA, endA - startA).ToArray();
@@ -131,6 +153,23 @@ public class PeriodAlgebraTests
 
         using (Assert.EnterMultipleScope())
         {
+            IPeriod<DateOnly> genericDates = a;
+            IPeriod<DateTimeOffset> genericInstants = x;
+            Assert.That(genericDates.Intersect(b), Is.EqualTo(ExpectedDates(shared)));
+            Assert.That(genericDates.LeftDifference(b), Is.EqualTo(ExpectedDates(left)));
+            Assert.That(genericDates.RightDifference(b), Is.EqualTo(ExpectedDates(right)));
+            Assert.That(genericDates.Span(b), Is.EqualTo(ExpectedDates(span)).And.TypeOf<CustomPeriod>());
+            Assert.That(genericInstants.Intersect(y), Is.EqualTo(ExpectedInstants(shared)));
+            Assert.That(genericInstants.LeftDifference(y), Is.EqualTo(ExpectedInstants(left)));
+            Assert.That(genericInstants.RightDifference(y), Is.EqualTo(ExpectedInstants(right)));
+            Assert.That(genericInstants.Span(y), Is.EqualTo(ExpectedInstants(span)).And.TypeOf<InstantPeriod>());
+            IInstantPeriod instantDomain = x;
+            Assert.That(instantDomain.Intersect(y), Is.EqualTo(ExpectedInstants(shared)));
+            Assert.That(instantDomain.LeftDifference(y), Is.EqualTo(ExpectedInstants(left)));
+            Assert.That(instantDomain.RightDifference(y), Is.EqualTo(ExpectedInstants(right)));
+            Assert.That(instantDomain.Span(y), Is.EqualTo(ExpectedInstants(span)).And.TypeOf<InstantPeriod>());
+            Assert.That(instantDomain.Gap(y), Is.EqualTo(TimeSpan.FromTicks(gap)));
+
             Assert.That(dateIntersection, Is.EqualTo(ExpectedDates(shared)));
             Assert.That(dateLeft, Is.EqualTo(ExpectedDates(left)));
             Assert.That(dateRight, Is.EqualTo(ExpectedDates(right)));
@@ -212,10 +251,10 @@ public class PeriodAlgebraTests
 
     private static CustomPeriod Dates(int start, int end) => new(DateOrigin.AddDays(start), DateOrigin.AddDays(end));
     private static InstantPeriod Instants(int start, int end) => new(InstantOrigin.AddTicks(start), InstantOrigin.AddTicks(end));
-    private static IPeriod? ExpectedDates(int[] points) => points.Length == 0 ? null : Dates(points.Min(), points.Max() + 1);
+    private static ICalendarPeriod? ExpectedDates(int[] points) => points.Length == 0 ? null : Dates(points.Min(), points.Max() + 1);
     private static InstantPeriod? ExpectedInstants(int[] points) => points.Length == 0 ? null : Instants(points.Min(), points.Max() + 1);
 
-    private static IEnumerable<int> DatePoints(IPeriod? period) => period is null
+    private static IEnumerable<int> DatePoints(ICalendarPeriod? period) => period is null
         ? [] : Enumerable.Range(period.StartDate.DayNumber - DateOrigin.DayNumber, period.Days);
 
     private static IEnumerable<int> InstantPoints(InstantPeriod? period) => period is null

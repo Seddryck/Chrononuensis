@@ -9,7 +9,7 @@ to resolve a calendar period in either domain.
 
 ## Resolve date boundaries
 
-`ToDatePeriod()` accepts any `IPeriod`, including a named Gregorian or ISO-week
+`ToDatePeriod()` accepts any `ICalendarPeriod`, including a named Gregorian or ISO-week
 period and a custom whole-day range. It returns a `CustomPeriod` with the same
 inclusive start and exclusive end. This conversion requires no time zone.
 
@@ -87,7 +87,7 @@ periods are rejected with `ArgumentOutOfRangeException`.
 
 ## Custom and fiscal calendar periods
 
-Any calendar whose period implements `IPeriod` uses the same conversion path. For
+Any calendar whose period implements `ICalendarPeriod` uses the same conversion path. For
 example, an end-labelled fiscal year starting April 1 can be represented using
 its resolved date boundaries.
 
@@ -98,3 +98,35 @@ var fiscalInstants = fiscalYear2025.ToInstantPeriod(TimeZoneInfo.Utc);
 ```
 
 See [Periods]({{ '/docs/period/' | relative_url }}) for date-period bounds and equality.
+
+## Recognizing structured calendar periods
+
+Use `ICalendarPeriod.Is<T>()`, `TryTo<T>()`, or `To<T>()` (extension methods in
+`Chrononuensis.Extensions`) to recognize a predefined calendar period by its exact dates.
+The target must implement `IRecognizablePeriod<T>`. All nine named calendar periods,
+including Olympiad, support exact recognition.
+
+```csharp
+ICalendarPeriod dates = new CustomPeriod(new DateOnly(2025, 2, 1), new DateOnly(2025, 3, 1));
+YearMonth month = dates.To<YearMonth>();
+```
+
+`TryTo<T>()` returns false for a mismatch, and `To<T>()` throws `InvalidCastException`.
+
+## Shifting calendar periods with NodaTime
+
+Install the optional `Chrononuensis.NodaTime` NuGet package and import
+`Chrononuensis.Extensions` and `NodaTime` to shift both calendar boundaries by a
+relative displacement.
+
+```csharp
+ICalendarPeriod quarter = new YearQuarter(2025, 1);
+ICalendarPeriod shifted = quarter.Shift(Period.FromMonths(1));
+// [2025-02-01, 2025-05-01)
+```
+
+`Shift` returns a `CustomPeriod`. It applies NodaTime ISO calendar arithmetic to both
+boundaries independently, allowing month-end adjustment, positive or negative offsets,
+and compound date offsets. It rejects time components with `ArgumentException` and
+throws `InvalidOperationException` if the shifted range is empty or unrepresentable.
+`TryTo<T>()` can recognize the resulting period if it aligns with a calendar structure.

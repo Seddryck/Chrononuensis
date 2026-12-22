@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ public class PeriodMethodsTests
     [Test]
     public void NamedPeriod_ResolvesToCanonicalDateOnlyBounds()
     {
-        IPeriod period = new YearMonth(2024, 2);
+        ICalendarPeriod period = new YearMonth(2024, 2);
 
         using (Assert.EnterMultipleScope())
         {
@@ -28,7 +28,7 @@ public class PeriodMethodsTests
     [Test]
     public void NamedSingleDayPeriod_ResolvesToCanonicalDateOnlyBounds()
     {
-        IPeriod period = new YearDay(2024, 60);
+        ICalendarPeriod period = new YearDay(2024, 60);
 
         using (Assert.EnterMultipleScope())
         {
@@ -66,7 +66,7 @@ public class PeriodMethodsTests
     }
 
     [TestCaseSource(nameof(ContainsTestCases))]
-    public bool Contains_Periods_Expected(IPeriod outer, IPeriod inner)
+    public bool Contains_Periods_Expected(ICalendarPeriod outer, ICalendarPeriod inner)
         => outer.Contains(inner);
 
     /// <summary>
@@ -97,7 +97,7 @@ public class PeriodMethodsTests
     }
 
     [TestCaseSource(nameof(OverlapsTestCases))]
-    public bool Overlaps_Periods_Expected(IPeriod p1, IPeriod p2)
+    public bool Overlaps_Periods_Expected(ICalendarPeriod p1, ICalendarPeriod p2)
         => p1.Overlaps(p2);
 
     /// <summary>
@@ -128,7 +128,7 @@ public class PeriodMethodsTests
     }
 
     [TestCaseSource(nameof(MeetsTestCases))]
-    public bool Meets_Periods_Expected(IPeriod p1, IPeriod p2)
+    public bool Meets_Periods_Expected(ICalendarPeriod p1, ICalendarPeriod p2)
         => p1.Meets(p2);
 
     /// <summary>
@@ -160,7 +160,7 @@ public class PeriodMethodsTests
     }
 
     [TestCaseSource(nameof(PrecedesTestCases))]
-    public bool Precedes_Periods_Expected(IPeriod p1, IPeriod p2)
+    public bool Precedes_Periods_Expected(ICalendarPeriod p1, ICalendarPeriod p2)
         => p1.Precedes(p2);
 
     /// <summary>
@@ -193,7 +193,7 @@ public class PeriodMethodsTests
     }
 
     [TestCaseSource(nameof(SucceedsTestCases))]
-    public bool Succeeds_Periods_Expected(IPeriod p1, IPeriod p2)
+    public bool Succeeds_Periods_Expected(ICalendarPeriod p1, ICalendarPeriod p2)
         => p1.Succeeds(p2);
 
     /// <summary>
@@ -224,7 +224,7 @@ public class PeriodMethodsTests
     }
 
     [TestCaseSource(nameof(IntersectTestCases))]
-    public IPeriod? Intersect_Periods_Expected(IPeriod p1, IPeriod p2)
+    public ICalendarPeriod? Intersect_Periods_Expected(ICalendarPeriod p1, ICalendarPeriod p2)
         => p1.Intersect(p2);
 
     /// <summary>
@@ -255,7 +255,7 @@ public class PeriodMethodsTests
     }
 
     [TestCaseSource(nameof(SpanTestCases))]
-    public IPeriod? Span_Periods_Expected(IPeriod p1, IPeriod p2)
+    public ICalendarPeriod? Span_Periods_Expected(ICalendarPeriod p1, ICalendarPeriod p2)
         => p1.Span(p2);
 
     /// <summary>
@@ -286,6 +286,6 @@ public class PeriodMethodsTests
     }
 
     [TestCaseSource(nameof(GapTestCases))]
-    public int Gap_Periods_Expected(IPeriod p1, IPeriod p2)
+    public int Gap_Periods_Expected(ICalendarPeriod p1, ICalendarPeriod p2)
         => p1.Gap(p2);
 }

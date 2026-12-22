@@ -2,47 +2,47 @@
 
 namespace Chrononuensis;
 
-public readonly partial struct {{struct_name}} : IPeriod
+public readonly partial struct {{struct_name}} : ICalendarPeriod
 {
     private PeriodBounds<DateOnly> Bounds => new(StartDate, EndDateExclusive);
 
     /// <inheritdoc/>
     public bool Contains(DateOnly date) => Bounds.Contains(date);
     /// <inheritdoc/>
-    public bool Contains(IPeriod other) => Bounds.Contains(other.GetBounds());
+    public bool Contains(ICalendarPeriod other) => Bounds.Contains(other.GetBounds());
     /// <inheritdoc/>
-    public bool StrictlyContains(IPeriod other) => Bounds.StrictlyContains(other.GetBounds());
+    public bool StrictlyContains(ICalendarPeriod other) => Bounds.StrictlyContains(other.GetBounds());
     /// <inheritdoc/>
-    public bool ContainedBy(IPeriod other) => other.GetBounds().Contains(Bounds);
+    public bool ContainedBy(ICalendarPeriod other) => other.GetBounds().Contains(Bounds);
     /// <inheritdoc/>
-    public bool StrictlyContainedBy(IPeriod other) => other.GetBounds().StrictlyContains(Bounds);
+    public bool StrictlyContainedBy(ICalendarPeriod other) => other.GetBounds().StrictlyContains(Bounds);
     /// <inheritdoc/>
-    public bool Overlaps(IPeriod other) => Bounds.Overlaps(other.GetBounds());
+    public bool Overlaps(ICalendarPeriod other) => Bounds.Overlaps(other.GetBounds());
     /// <inheritdoc/>
-    public bool StrictlyOverlaps(IPeriod other) => Bounds.StrictlyOverlaps(other.GetBounds());
+    public bool StrictlyOverlaps(ICalendarPeriod other) => Bounds.StrictlyOverlaps(other.GetBounds());
     /// <inheritdoc/>
-    public bool Meets(IPeriod other) => Bounds.Meets(other.GetBounds());
+    public bool Meets(ICalendarPeriod other) => Bounds.Meets(other.GetBounds());
     /// <inheritdoc/>
-    public bool Precedes(IPeriod other) => Bounds.Precedes(other.GetBounds());
+    public bool Precedes(ICalendarPeriod other) => Bounds.Precedes(other.GetBounds());
     /// <inheritdoc/>
-    public bool Succeeds(IPeriod other) => Bounds.Succeeds(other.GetBounds());
+    public bool Succeeds(ICalendarPeriod other) => Bounds.Succeeds(other.GetBounds());
     /// <inheritdoc/>
-    public bool ImmediatelyPrecedes(IPeriod other) => Bounds.ImmediatelyPrecedes(other.GetBounds());
+    public bool ImmediatelyPrecedes(ICalendarPeriod other) => Bounds.ImmediatelyPrecedes(other.GetBounds());
     /// <inheritdoc/>
-    public bool ImmediatelySucceeds(IPeriod other) => Bounds.ImmediatelySucceeds(other.GetBounds());
+    public bool ImmediatelySucceeds(ICalendarPeriod other) => Bounds.ImmediatelySucceeds(other.GetBounds());
     /// <inheritdoc/>
-    public bool StartsTogether(IPeriod other) => Bounds.StartsTogether(other.GetBounds());
+    public bool StartsTogether(ICalendarPeriod other) => Bounds.StartsTogether(other.GetBounds());
     /// <inheritdoc/>
-    public bool EndsTogether(IPeriod other) => Bounds.EndsTogether(other.GetBounds());
+    public bool EndsTogether(ICalendarPeriod other) => Bounds.EndsTogether(other.GetBounds());
 
     /// <inheritdoc/>
-    public IPeriod? Intersect(IPeriod other) => Bounds.Intersect(other.GetBounds()).ToPeriod();
+    public ICalendarPeriod? Intersect(ICalendarPeriod other) => Bounds.Intersect(other.GetBounds()).ToPeriod();
     /// <inheritdoc/>
-    public IPeriod Span(IPeriod other) => Bounds.Span(other.GetBounds()).ToPeriod();
+    public ICalendarPeriod Span(ICalendarPeriod other) => Bounds.Span(other.GetBounds()).ToPeriod();
     /// <inheritdoc/>
-    public IPeriod? LeftDifference(IPeriod other) => Bounds.LeftDifference(other.GetBounds()).ToPeriod();
+    public ICalendarPeriod? LeftDifference(ICalendarPeriod other) => Bounds.LeftDifference(other.GetBounds()).ToPeriod();
     /// <inheritdoc/>
-    public IPeriod? RightDifference(IPeriod other) => Bounds.RightDifference(other.GetBounds()).ToPeriod();
+    public ICalendarPeriod? RightDifference(ICalendarPeriod other) => Bounds.RightDifference(other.GetBounds()).ToPeriod();
     /// <inheritdoc/>
-    public int Gap(IPeriod other) => Bounds.Gap(other.GetBounds()).Days();
+    public int Gap(ICalendarPeriod other) => Bounds.Gap(other.GetBounds()).Days();
 }

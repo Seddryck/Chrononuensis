@@ -3,7 +3,7 @@ namespace Chrononuensis;
 /// <summary>
 /// Represents a custom, non-empty date period using canonical half-open bounds.
 /// </summary>
-public readonly struct CustomPeriod : IPeriod
+public readonly struct CustomPeriod : ICalendarPeriod
 {
     public DateOnly StartDate { get; }
 
@@ -52,77 +52,77 @@ public readonly struct CustomPeriod : IPeriod
     /// <inheritdoc/>
     public bool Contains(DateOnly date) => Bounds.Contains(date);
     /// <inheritdoc/>
-    public bool Contains(IPeriod other) => Bounds.Contains(other.GetBounds());
+    public bool Contains(ICalendarPeriod other) => Bounds.Contains(other.GetBounds());
     /// <inheritdoc/>
-    public bool StrictlyContains(IPeriod other) => Bounds.StrictlyContains(other.GetBounds());
+    public bool StrictlyContains(ICalendarPeriod other) => Bounds.StrictlyContains(other.GetBounds());
     /// <inheritdoc/>
-    public bool ContainedBy(IPeriod other) => other.GetBounds().Contains(Bounds);
+    public bool ContainedBy(ICalendarPeriod other) => other.GetBounds().Contains(Bounds);
     /// <inheritdoc/>
-    public bool StrictlyContainedBy(IPeriod other) => other.GetBounds().StrictlyContains(Bounds);
+    public bool StrictlyContainedBy(ICalendarPeriod other) => other.GetBounds().StrictlyContains(Bounds);
     /// <inheritdoc/>
-    public bool Overlaps(IPeriod other) => Bounds.Overlaps(other.GetBounds());
+    public bool Overlaps(ICalendarPeriod other) => Bounds.Overlaps(other.GetBounds());
     /// <inheritdoc/>
-    public bool StrictlyOverlaps(IPeriod other) => Bounds.StrictlyOverlaps(other.GetBounds());
+    public bool StrictlyOverlaps(ICalendarPeriod other) => Bounds.StrictlyOverlaps(other.GetBounds());
     /// <inheritdoc/>
-    public bool Meets(IPeriod other) => Bounds.Meets(other.GetBounds());
+    public bool Meets(ICalendarPeriod other) => Bounds.Meets(other.GetBounds());
     /// <inheritdoc/>
-    public bool Precedes(IPeriod other) => Bounds.Precedes(other.GetBounds());
+    public bool Precedes(ICalendarPeriod other) => Bounds.Precedes(other.GetBounds());
     /// <inheritdoc/>
-    public bool Succeeds(IPeriod other) => Bounds.Succeeds(other.GetBounds());
+    public bool Succeeds(ICalendarPeriod other) => Bounds.Succeeds(other.GetBounds());
     /// <inheritdoc/>
-    public bool ImmediatelyPrecedes(IPeriod other) => Bounds.ImmediatelyPrecedes(other.GetBounds());
+    public bool ImmediatelyPrecedes(ICalendarPeriod other) => Bounds.ImmediatelyPrecedes(other.GetBounds());
     /// <inheritdoc/>
-    public bool ImmediatelySucceeds(IPeriod other) => Bounds.ImmediatelySucceeds(other.GetBounds());
+    public bool ImmediatelySucceeds(ICalendarPeriod other) => Bounds.ImmediatelySucceeds(other.GetBounds());
     /// <inheritdoc/>
-    public bool StartsTogether(IPeriod other) => Bounds.StartsTogether(other.GetBounds());
+    public bool StartsTogether(ICalendarPeriod other) => Bounds.StartsTogether(other.GetBounds());
     /// <inheritdoc/>
-    public bool EndsTogether(IPeriod other) => Bounds.EndsTogether(other.GetBounds());
+    public bool EndsTogether(ICalendarPeriod other) => Bounds.EndsTogether(other.GetBounds());
 
     /// <inheritdoc/>
-    public IPeriod? Intersect(IPeriod other) => Bounds.Intersect(other.GetBounds()).ToPeriod();
+    public ICalendarPeriod? Intersect(ICalendarPeriod other) => Bounds.Intersect(other.GetBounds()).ToPeriod();
     /// <inheritdoc/>
-    public IPeriod Span(IPeriod other) => Bounds.Span(other.GetBounds()).ToPeriod();
+    public ICalendarPeriod Span(ICalendarPeriod other) => Bounds.Span(other.GetBounds()).ToPeriod();
     /// <inheritdoc/>
-    public IPeriod? LeftDifference(IPeriod other) => Bounds.LeftDifference(other.GetBounds()).ToPeriod();
+    public ICalendarPeriod? LeftDifference(ICalendarPeriod other) => Bounds.LeftDifference(other.GetBounds()).ToPeriod();
     /// <inheritdoc/>
-    public IPeriod? RightDifference(IPeriod other) => Bounds.RightDifference(other.GetBounds()).ToPeriod();
+    public ICalendarPeriod? RightDifference(ICalendarPeriod other) => Bounds.RightDifference(other.GetBounds()).ToPeriod();
     /// <inheritdoc/>
-    public int Gap(IPeriod other) => Bounds.Gap(other.GetBounds()).Days();
+    public int Gap(ICalendarPeriod other) => Bounds.Gap(other.GetBounds()).Days();
 
     public override string ToString() => $"Custom period: [{StartDate}, {EndDateExclusive})";
 
-    public bool Equals(IPeriod? other)
+    public bool Equals(ICalendarPeriod? other)
         => other is not null
             && StartDate == other.StartDate
             && EndDateExclusive == other.EndDateExclusive;
 
-    public override bool Equals(object? obj) => obj is IPeriod other && Equals(other);
+    public override bool Equals(object? obj) => obj is ICalendarPeriod other && Equals(other);
     public override int GetHashCode() => HashCode.Combine(StartDate, EndDateExclusive);
 
     public static bool operator <(CustomPeriod left, CustomPeriod right) => left.Precedes(right);
     public static bool operator >(CustomPeriod left, CustomPeriod right) => left.Succeeds(right);
-    public static bool operator <(CustomPeriod left, IPeriod right) => left.Precedes(right);
-    public static bool operator >(CustomPeriod left, IPeriod right) => left.Succeeds(right);
-    public static bool operator <(IPeriod left, CustomPeriod right) => left.Precedes(right);
-    public static bool operator >(IPeriod left, CustomPeriod right) => left.Succeeds(right);
+    public static bool operator <(CustomPeriod left, ICalendarPeriod right) => left.Precedes(right);
+    public static bool operator >(CustomPeriod left, ICalendarPeriod right) => left.Succeeds(right);
+    public static bool operator <(ICalendarPeriod left, CustomPeriod right) => left.Precedes(right);
+    public static bool operator >(ICalendarPeriod left, CustomPeriod right) => left.Succeeds(right);
 
-    private static bool IsLessThanOrEqual(IPeriod left, IPeriod right)
+    private static bool IsLessThanOrEqual(ICalendarPeriod left, ICalendarPeriod right)
         => left.StartDate <= right.StartDate && left.EndDateExclusive <= right.EndDateExclusive;
 
-    private static bool IsGreaterThanOrEqual(IPeriod left, IPeriod right)
+    private static bool IsGreaterThanOrEqual(ICalendarPeriod left, ICalendarPeriod right)
         => left.StartDate >= right.StartDate && left.EndDateExclusive >= right.EndDateExclusive;
 
     public static bool operator <=(CustomPeriod left, CustomPeriod right) => IsLessThanOrEqual(left, right);
     public static bool operator >=(CustomPeriod left, CustomPeriod right) => IsGreaterThanOrEqual(left, right);
-    public static bool operator <=(CustomPeriod left, IPeriod right) => IsLessThanOrEqual(left, right);
-    public static bool operator >=(CustomPeriod left, IPeriod right) => IsGreaterThanOrEqual(left, right);
-    public static bool operator <=(IPeriod left, CustomPeriod right) => IsLessThanOrEqual(left, right);
-    public static bool operator >=(IPeriod left, CustomPeriod right) => IsGreaterThanOrEqual(left, right);
+    public static bool operator <=(CustomPeriod left, ICalendarPeriod right) => IsLessThanOrEqual(left, right);
+    public static bool operator >=(CustomPeriod left, ICalendarPeriod right) => IsGreaterThanOrEqual(left, right);
+    public static bool operator <=(ICalendarPeriod left, CustomPeriod right) => IsLessThanOrEqual(left, right);
+    public static bool operator >=(ICalendarPeriod left, CustomPeriod right) => IsGreaterThanOrEqual(left, right);
 
     public static bool operator ==(CustomPeriod left, CustomPeriod right) => left.Equals(right);
     public static bool operator !=(CustomPeriod left, CustomPeriod right) => !left.Equals(right);
-    public static bool operator ==(CustomPeriod left, IPeriod right) => left.Equals(right);
-    public static bool operator !=(CustomPeriod left, IPeriod right) => !left.Equals(right);
-    public static bool operator ==(IPeriod left, CustomPeriod right) => right.Equals(left);
-    public static bool operator !=(IPeriod left, CustomPeriod right) => !right.Equals(left);
+    public static bool operator ==(CustomPeriod left, ICalendarPeriod right) => left.Equals(right);
+    public static bool operator !=(CustomPeriod left, ICalendarPeriod right) => !left.Equals(right);
+    public static bool operator ==(ICalendarPeriod left, CustomPeriod right) => right.Equals(left);
+    public static bool operator !=(ICalendarPeriod left, CustomPeriod right) => !right.Equals(left);
 }

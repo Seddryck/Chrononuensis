@@ -4,7 +4,7 @@ namespace Chrononuensis;
 /// Represents a non-empty, half-open range of instants at tick precision.
 /// Both bounds are normalized to UTC, and equality is based on those bounds.
 /// </summary>
-public sealed record InstantPeriod : IComparable<InstantPeriod>
+public sealed record InstantPeriod : IInstantPeriod, IComparable<InstantPeriod>
 {
     /// <summary>Gets the inclusive start instant in UTC.</summary>
     public DateTimeOffset Start { get; }
