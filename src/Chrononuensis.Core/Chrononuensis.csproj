@@ -36,10 +36,4 @@
   </ItemGroup>
 
 
-  <PropertyGroup>
-    <MSB3277WarningLevel>0</MSB3277WarningLevel>
-    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
-    <ResolveAssemblyReferenceSilent>true</ResolveAssemblyReferenceSilent>
-  </PropertyGroup>
-
 </Project>
