@@ -1,8 +1,36 @@
 namespace Chrononuensis.Extensions;
 
-/// <summary>Resolves date periods using their canonical bounds and explicit time-zone rules.</summary>
+/// <summary>Recognizes and converts date periods using their canonical bounds and explicit time-zone rules.</summary>
 public static class PeriodConversionExtensions
 {
+    /// <summary>Determines whether the source exactly matches the specified calendar period type.</summary>
+    /// <exception cref="ArgumentNullException">The source period is null.</exception>
+    public static bool Is<TPeriod>(this IPeriod period)
+        where TPeriod : struct, IRecognizablePeriod<TPeriod>
+        => period.TryTo<TPeriod>(out _);
+
+    /// <summary>Attempts to convert the source into the specified calendar period type.</summary>
+    /// <exception cref="ArgumentNullException">The source period is null.</exception>
+    public static bool TryTo<TPeriod>(this IPeriod period, out TPeriod result)
+        where TPeriod : struct, IRecognizablePeriod<TPeriod>
+    {
+        ArgumentNullException.ThrowIfNull(period);
+        return TPeriod.TryRecognize(period, out result);
+    }
+
+    /// <summary>Converts the source into the specified calendar period type when both boundaries match.</summary>
+    /// <exception cref="ArgumentNullException">The source period is null.</exception>
+    /// <exception cref="InvalidCastException">The source period does not exactly match the target type.</exception>
+    public static TPeriod To<TPeriod>(this IPeriod period)
+        where TPeriod : struct, IRecognizablePeriod<TPeriod>
+    {
+        if (period.TryTo<TPeriod>(out var result))
+            return result;
+
+        throw new InvalidCastException(FormattableString.Invariant(
+            $"The period [{period.StartDate:yyyy-MM-dd}, {period.EndDateExclusive:yyyy-MM-dd}[ does not represent a {typeof(TPeriod).Name}."));
+    }
+
     /// <summary>Returns a custom date period with the same inclusive start and exclusive end.</summary>
     /// <remarks>No time zone is required to resolve the date bounds.</remarks>
     /// <exception cref="ArgumentNullException">The period is null.</exception>
