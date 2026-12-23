@@ -12,6 +12,7 @@
   - instant-period
   - period-algebra
   - format-specifier
+  - custom-period-generation
   - calendar-period-conversion
 
 - title: Architecture

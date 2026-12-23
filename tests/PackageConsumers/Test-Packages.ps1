@@ -49,7 +49,31 @@ function Assert-PackageGraph($Project, $Expected, [switch]$Exact) {
     }
 }
 
+function Assert-AnalyzerPackage($Directory, $PackageVersion) {
+    $packagePath = Join-Path $Directory "Chrononuensis.Generators.$(($PackageVersion -split '\+')[0]).nupkg"
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($packagePath)
+    try {
+        $entries = @($archive.Entries.FullName)
+        $analyzers = @($entries | Where-Object { $_ -like 'analyzers/*' -and $_ -like '*.dll' })
+        if ($analyzers.Count -ne 1 -or $analyzers[0] -ne 'analyzers/dotnet/cs/Chrononuensis.Generators.dll') {
+            throw "Unexpected analyzer package contents: $analyzers"
+        }
+        if (@($entries | Where-Object { $_ -match '^(lib|ref|runtimes)/' }).Count -ne 0) {
+            throw 'The source generator must not expose runtime or reference assemblies.'
+        }
+        $manifest = $archive.GetEntry('Chrononuensis.Generators.nuspec')
+        if ($null -eq $manifest) { throw 'Missing analyzer package manifest.' }
+        $reader = [System.IO.StreamReader]::new($manifest.Open())
+        try { [xml]$nuspec = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        if ($nuspec.SelectNodes("//*[local-name()='dependency']").Count -ne 0) {
+            throw 'The analyzer package must not require runtime dependencies.'
+        }
+    }
+    finally { $archive.Dispose() }
+}
+
 $PackageDirectory = (Resolve-Path $PackageDirectory).Path
+Assert-AnalyzerPackage $PackageDirectory $Version
 $escapedFeed = [System.Security.SecurityElement]::Escape($PackageDirectory)
 $temp = Join-Path ([System.IO.Path]::GetTempPath()) ('chrononuensis-packages-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $temp | Out-Null
@@ -70,6 +94,7 @@ try {
       <package pattern="Chrononuensis" />
       <package pattern="Chrononuensis.Periods" />
       <package pattern="Chrononuensis.NodaTime" />
+      <package pattern="Chrononuensis.Generators" />
     </packageSource>
     <packageSource key="public"><package pattern="*" /></packageSource>
   </packageSourceMapping>
@@ -109,6 +134,15 @@ try {
         Invoke-DotNet restore $full --configfile $localConfig --packages $localCache
         Assert-PackageGraph $full @("Chrononuensis/$Version", "Chrononuensis.Periods/$Version")
         Invoke-DotNet run --project $full --no-restore -c Release
+
+        $analyzerReference = "<PackageReference Include=`"Chrononuensis.Generators`" Version=`"[$Version]`" PrivateAssets=`"all`" />"
+        $generated = New-Consumer (Join-Path $root 'GeneratedConsumer') $framework 'Chrononuensis' $Version 'Exe' '../../samples/AcademicTerm/Program.cs' $analyzerReference
+        Invoke-DotNet restore $generated --configfile $localConfig --packages $localCache
+        Assert-PackageGraph $generated @("Chrononuensis/$Version", "Chrononuensis.Periods/$Version", "Chrononuensis.Generators/$Version")
+        Invoke-DotNet run --project $generated --no-restore -c Release
+        if (Test-Path -LiteralPath (Join-Path (Split-Path $generated) "bin/Release/$framework/Chrononuensis.Generators.dll")) {
+            throw 'The source generator was copied to the consumer runtime output.'
+        }
 
         $nodaTime = New-Consumer (Join-Path $root 'NodaTimeConsumer') $framework 'Chrononuensis.NodaTime' $Version 'Exe' 'NodaTimeConsumer.cs'
         Invoke-DotNet restore $nodaTime --configfile $localConfig --packages $localCache
