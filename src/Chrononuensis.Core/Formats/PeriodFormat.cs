@@ -129,28 +129,11 @@ public sealed class PeriodFormat<T> where T : struct
         {
             var character = format[index];
             if (character is '\'' or '"')
-            {
-                var end = format.IndexOf(character, index + 1);
-                if (end < 0)
-                    throw new ArgumentException($"Unclosed quote at character {index}.", nameof(format));
-                literal.Append(format, index + 1, end - index - 1);
-                index = end;
-            }
+                index = AppendQuotedLiteral(format, index, literal);
             else if (character == '{')
             {
-                var end = format.IndexOf('}', index + 1);
-                if (end < 0)
-                    throw new ArgumentException($"Unclosed token at character {index}.", nameof(format));
-                var name = format[(index + 1)..end];
-                if (!registered.TryGetValue(name, out var token))
-                    throw new ArgumentException($"Token '{name}' is not registered.", nameof(format));
-                if (literal.Length > 0)
-                {
-                    parts.Add(new(literal.ToString(), null));
-                    literal.Clear();
-                }
-                parts.Add(new(null, token));
-                index = end;
+                FlushLiteral(literal, parts);
+                parts.Add(new(null, ReadToken(format, ref index, registered)));
             }
             else if (character == '}')
                 throw new ArgumentException($"Unexpected closing brace at character {index}.", nameof(format));
@@ -160,8 +143,36 @@ public sealed class PeriodFormat<T> where T : struct
 
         if (!parts.Any(part => part.Token is not null))
             throw new ArgumentException("The format must contain at least one registered token.", nameof(format));
-        if (literal.Length > 0)
-            parts.Add(new(literal.ToString(), null));
+        FlushLiteral(literal, parts);
         return [.. parts];
+    }
+
+    private static int AppendQuotedLiteral(string format, int index, StringBuilder literal)
+    {
+        var end = format.IndexOf(format[index], index + 1);
+        if (end < 0)
+            throw new ArgumentException($"Unclosed quote at character {index}.", nameof(format));
+        literal.Append(format, index + 1, end - index - 1);
+        return end;
+    }
+
+    private static PeriodFormatToken<T> ReadToken(string format, ref int index, Dictionary<string, PeriodFormatToken<T>> registered)
+    {
+        var end = format.IndexOf('}', index + 1);
+        if (end < 0)
+            throw new ArgumentException($"Unclosed token at character {index}.", nameof(format));
+        var name = format[(index + 1)..end];
+        if (!registered.TryGetValue(name, out var token))
+            throw new ArgumentException($"Token '{name}' is not registered.", nameof(format));
+        index = end;
+        return token;
+    }
+
+    private static void FlushLiteral(StringBuilder literal, List<Part> parts)
+    {
+        if (literal.Length == 0)
+            return;
+        parts.Add(new(literal.ToString(), null));
+        literal.Clear();
     }
 }
