@@ -174,3 +174,5 @@ The `resolveBounds` callback returns the inclusive start and exclusive end dates
 `DefinedPeriod<T>` has the same equality and hashing semantics as built-in calendar periods, based on the canonical date bounds. `CompareTo` orders values by start date and then exclusive end date. A definition can supply an optional `IComparer<T>` for domain-specific component ordering through `CompareComponents`. Without it, that method uses chronological ordering. The original component value is accessible through `Value` and the originating definition through `Definition`.
 
 Definitions and component registrations are immutable snapshots. Keep component values and any state captured by token, validation, comparison and boundary callbacks immutable when sharing a definition between operations or threads.
+
+For a named calendar value with standard static parsing contracts, use the [consumer-facing source generator]({{ '/docs/custom-period-generation/' | relative_url }}) with the same runtime definition.

@@ -55,6 +55,8 @@ Use `Chrononuensis` for named calendar types and parsing, or install `Chrononuen
 dotnet add package Chrononuensis.Periods
 ```
 
+For custom named calendar periods, install the optional `Chrononuensis.Generators` analyzer alongside `Chrononuensis` at the same release version. Annotate a static `PeriodDefinition<T>` property with `[GeneratePeriod("AcademicTerm")]` to generate a strongly typed calendar value. See the [custom period generation guide](https://seddryck.github.io/Chrononuensis/docs/custom-period-generation/) and [working sample](https://github.com/Seddryck/Chrononuensis/tree/main/samples/AcademicTerm).
+
 [More info and migration guidance](https://seddryck.github.io/Chrononuensis/docs/installation/)
 
 ## Quick-start

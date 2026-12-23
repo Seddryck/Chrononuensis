@@ -32,4 +32,7 @@ foreach ($project in $projects) {
     Invoke-DotNet pack (Join-Path $PSScriptRoot $project) "-p:Version=$Version" -c Release --include-symbols --no-build --nologo --output $OutputDirectory
 }
 
+# The portable analyzer runs inside the compiler and embeds its debug symbols.
+Invoke-DotNet pack (Join-Path $PSScriptRoot 'src/Chrononuensis.Generators/Chrononuensis.Generators.csproj') "-p:Version=$Version" -c Release --no-build --nologo --output $OutputDirectory
+
 & (Join-Path $PSScriptRoot 'tests/PackageConsumers/Test-Packages.ps1') -Version $Version -PackageDirectory $OutputDirectory

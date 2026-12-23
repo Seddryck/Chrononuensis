@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net8.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ChrononuensisVersion)' == ''">
+    <ProjectReference Include="../../src/Chrononuensis.Core/Chrononuensis.csproj" />
+    <ProjectReference Include="../../src/Chrononuensis.Generators/Chrononuensis.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ChrononuensisVersion)' != ''">
+    <PackageReference Include="Chrononuensis" Version="$(ChrononuensisVersion)" />
+    <PackageReference Include="Chrononuensis.Generators" Version="$(ChrononuensisVersion)" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

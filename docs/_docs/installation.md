@@ -12,8 +12,9 @@ This guide explains how to install Chrononuensis using **NuGet** and the **.NET 
 | `Chrononuensis.Periods` | `CustomPeriod`, `InstantPeriod`, typed period interfaces, shared algebra and explicit time-zone conversion | .NET base class library only |
 | `Chrononuensis` | Named periods, parsing, formatting, localization and the period domain | `Chrononuensis.Periods` and Pidgin |
 | `Chrononuensis.NodaTime` | Optional calendar shifting using NodaTime | `Chrononuensis` and NodaTime |
+| `Chrononuensis.Generators` | Optional consumer-facing source generator for named custom periods | Compiler-only analyzer (.NET Standard 2.0); no runtime dependency |
 
-All three packages target .NET 8, 9 and 10. The period-domain and full packages are released at the same version. The source generator is an implementation detail used when building the full package; consumers do not need to install it.
+The three runtime packages target .NET 8, 9 and 10. All packages are released at the same version. The opt-in `Chrononuensis.Generators` analyzer targets .NET Standard 2.0 and uses the Roslyn 4.8 API compatible with .NET 8 and later SDKs. The built-in schema generator remains an implementation detail of the full package.
 
 If you only construct or manipulate periods, install:
 
@@ -31,7 +32,9 @@ var instants = dates.ToInstantPeriod(TimeZoneInfo.Utc);
 
 Existing `Chrononuensis` consumers continue to install the full package as before. The domain package is restored automatically. No namespace or source API changes are required: the full assembly forwards the moved public types to `Chrononuensis.Periods.dll`, including the existing conversion extensions and recognition interface. The compatibility target is to allow already compiled consumers of version 0.37.0 to use the new package and its transitive dependency without recompilation. Applications that load DLLs manually must deploy both assemblies. Reflection code that depends on the defining assembly name (such as `typeof(CustomPeriod).Assembly`) will now observe the domain assembly rather than the convenience assembly.
 
-For maintainers, `./package.ps1 -Version 0.38.0-local` builds and packs all three packages. It validates the dependency graph and runs isolated NuGet consumers targeting .NET 8, 9 and 10; the compatibility probe is compiled against the published 0.37.0 package and run unchanged against the newly packed version.
+For maintainers, `./package.ps1 -Version 0.38.0-local` builds and packs the three runtime packages and the consumer analyzer. It validates the dependency graph and runs isolated NuGet consumers targeting .NET 8, 9 and 10; the compatibility probe is compiled against the published 0.37.0 package and run unchanged against the newly packed version. The analyzer package is checked for its compiler-only layout, and the generated academic-term sample is compiled and executed from isolated NuGet consumers.
+
+To generate named custom calendar types, install `Chrononuensis` and `Chrononuensis.Generators` at the same version. See [Generating custom period types]({{ '/docs/custom-period-generation/' | relative_url }}) for details.
 
 ## Add Chrononuensis to a .NET Project
 
