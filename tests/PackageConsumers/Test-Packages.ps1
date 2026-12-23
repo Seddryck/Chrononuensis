@@ -69,6 +69,7 @@ try {
     <packageSource key="built">
       <package pattern="Chrononuensis" />
       <package pattern="Chrononuensis.Periods" />
+      <package pattern="Chrononuensis.NodaTime" />
     </packageSource>
     <packageSource key="public"><package pattern="*" /></packageSource>
   </packageSourceMapping>
@@ -108,6 +109,11 @@ try {
         Invoke-DotNet restore $full --configfile $localConfig --packages $localCache
         Assert-PackageGraph $full @("Chrononuensis/$Version", "Chrononuensis.Periods/$Version")
         Invoke-DotNet run --project $full --no-restore -c Release
+
+        $nodaTime = New-Consumer (Join-Path $root 'NodaTimeConsumer') $framework 'Chrononuensis.NodaTime' $Version 'Exe' 'NodaTimeConsumer.cs'
+        Invoke-DotNet restore $nodaTime --configfile $localConfig --packages $localCache
+        Assert-PackageGraph $nodaTime @("Chrononuensis.NodaTime/$Version", "Chrononuensis/$Version", "Chrononuensis.Periods/$Version")
+        Invoke-DotNet run --project $nodaTime --no-restore -c Release
     }
 }
 finally {
