@@ -111,5 +111,22 @@ try {
     }
 }
 finally {
-    Remove-Item -Recurse -Force -LiteralPath $temp
+    # Windows can briefly retain handles to files in the restored package cache.
+    # Retry cleanup without changing the outcome of the consumer validation.
+    for ($attempt = 1; $attempt -le 5; $attempt++) {
+        try {
+            if (Test-Path -LiteralPath $temp) {
+                Remove-Item -Recurse -Force -LiteralPath $temp -ErrorAction Stop
+            }
+            break
+        }
+        catch {
+            if ($attempt -eq 5) {
+                Write-Warning "Could not remove temporary package consumer directory '$temp': $_"
+            }
+            else {
+                Start-Sleep -Seconds 2
+            }
+        }
+    }
 }
