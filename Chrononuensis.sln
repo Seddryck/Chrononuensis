@@ -42,12 +42,18 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Chrononuensis.NodaTime", "s
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Chrononuensis.NodaTime.Testing", "src\Chrononuensis.NodaTime.Testing\Chrononuensis.NodaTime.Testing.csproj", "{9E00BBF9-56E3-4317-86C8-FA639BEA7502}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Chrononuensis.Periods", "src\Chrononuensis.Periods\Chrononuensis.Periods.csproj", "{4F1C608A-7B7A-4372-9A2E-3ED30E0DE5C4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4F1C608A-7B7A-4372-9A2E-3ED30E0DE5C4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4F1C608A-7B7A-4372-9A2E-3ED30E0DE5C4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4F1C608A-7B7A-4372-9A2E-3ED30E0DE5C4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4F1C608A-7B7A-4372-9A2E-3ED30E0DE5C4}.Release|Any CPU.Build.0 = Release|Any CPU
 		{4B5AF43E-E41C-4064-822C-988082C56A2E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{4B5AF43E-E41C-4064-822C-988082C56A2E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4B5AF43E-E41C-4064-822C-988082C56A2E}.Release|Any CPU.ActiveCfg = Release|Any CPU

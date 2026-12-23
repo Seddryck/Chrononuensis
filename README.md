@@ -47,7 +47,15 @@ This will:
 - Add the Chrononuensis package to your project.
 - Update the csproj file to include it as a dependency.
 
-[More info](https://seddryck.github.io/Chrononuensis/docs/installation/)
+### Package selection
+
+Use `Chrononuensis` for named calendar types and parsing, or install `Chrononuensis.Periods` for the BCL-only period domain (date/instant values, relations, set operations and time-zone conversion). Both support .NET 8, 9 and 10 and are versioned together. The full package automatically restores the domain package. Public namespaces stay unchanged; moved types are forwarded for binary compatibility.
+
+```sh
+dotnet add package Chrononuensis.Periods
+```
+
+[More info and migration guidance](https://seddryck.github.io/Chrononuensis/docs/installation/)
 
 ## Quick-start
 

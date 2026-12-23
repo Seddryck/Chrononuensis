@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Chrononuensis</RootNamespace>
+    <Description>Lightweight, dependency-free calendar and instant period values, relations, set operations and explicit time-zone conversion.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Generated named periods share the domain algebra without making its helpers public. -->
+    <InternalsVisibleTo Include="Chrononuensis" />
+    <InternalsVisibleTo Include="Chrononuensis.Testing" />
+    <InternalsVisibleTo Include="Chrononuensis.Benchmarks" />
+  </ItemGroup>
+</Project>
