@@ -309,7 +309,7 @@ public class FiscalCalendarTests
             {
                 var number = value.Number!.Value;
                 var position = (number - 1) % 3;
-                var offset = (number - 1) / 3 * 13 + pattern.Take(position).Sum();
+                var offset = (((number - 1) / 3) * 13) + pattern.Take(position).Sum();
                 var length = pattern[position] + (number == 12 ? weeks.GetWeekCount(value.Year) - 52 : 0);
                 var start = weeks.GetWeek(value.Year, offset + 1);
                 var end = start.Navigate(length - 1);

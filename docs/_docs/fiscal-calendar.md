@@ -107,7 +107,7 @@ var retail = new PeriodDefinition<FiscalPeriodComponents>(
     {
         int number = value.Number!.Value;
         int position = (number - 1) % 3;
-        int offset = (number - 1) / 3 * 13 + pattern.Take(position).Sum();
+        int offset = (((number - 1) / 3) * 13) + pattern.Take(position).Sum();
         int length = pattern[position] + (number == 12 ? weeks.GetWeekCount(value.Year) - 52 : 0);
         var first = weeks.GetWeek(value.Year, offset + 1);
         var last = first.Navigate(length - 1);

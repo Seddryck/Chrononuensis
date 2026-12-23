@@ -97,10 +97,10 @@ public sealed class FiscalCalendar
         if (kind == FiscalPeriodKind.Year)
             return GetYear(year);
         var start = GetYearStart(year);
-        var month = (date.Year - start.Year) * 12 + date.Month - start.Month;
+        var month = ((date.Year - start.Year) * 12) + (date.Month - start.Month);
         if (date < start.AddMonths(month))
             month--;
-        return Create(kind, year, month / MonthsPerPeriod(kind) + 1);
+        return Create(kind, year, (month / MonthsPerPeriod(kind)) + 1);
     }
 
     /// <summary>Gets the number of whole weeks in the labelled fiscal week-year.</summary>
@@ -172,7 +172,7 @@ public sealed class FiscalCalendar
         {
             var weekStart = GetWeekYearStart(start.DayNumber);
             var weekEnd = GetNextWeekYearStart(start);
-            var first = weekStart + (value.Number!.Value - 1) * 7;
+            var first = weekStart + ((value.Number!.Value - 1) * 7);
             if (first >= weekEnd)
                 throw new ArgumentOutOfRangeException(nameof(value), $"Fiscal week-year {value.Year} has only {(weekEnd - weekStart) / 7} weeks.");
             return (DateOnly.FromDayNumber(first), DateOnly.FromDayNumber(first + 7));
@@ -214,7 +214,7 @@ public sealed class FiscalCalendar
             year++;
             start = next;
         }
-        return GetWeek(year + LabelOffset, (date.DayNumber - start) / 7 + 1);
+        return GetWeek(year + LabelOffset, ((date.DayNumber - start) / 7) + 1);
     }
 
     private int GetWeekYearStart(int fiscalStartDayNumber)
@@ -284,7 +284,7 @@ public sealed class FiscalCalendar
         {
             if (!char.IsAsciiDigit(character))
                 return false;
-            number = number * 10 + character - '0';
+            number = (number * 10) + (character - '0');
         }
         return true;
     }

@@ -65,13 +65,13 @@ public readonly struct FiscalPeriod : INavigablePeriod<FiscalPeriod>, IEquatable
         {
             if (Kind == FiscalPeriodKind.Week)
             {
-                var day = StartDate.DayNumber + (long)count * 7;
+                var day = StartDate.DayNumber + ((long)count * 7);
                 if (day < 0 || day > DateOnly.MaxValue.DayNumber)
                     throw new ArgumentOutOfRangeException(nameof(count));
                 return Calendar.GetWeek(DateOnly.FromDayNumber((int)day));
             }
             var subdivisions = 12 / FiscalCalendar.MonthsPerPeriod(Kind);
-            var index = (long)(Year - 1) * subdivisions + (Number ?? 1) - 1 + count;
+            var index = ((long)(Year - 1) * subdivisions) + ((Number ?? 1) - 1) + count;
             if (index < 0 || index >= 9999L * subdivisions)
                 throw new ArgumentOutOfRangeException(nameof(count));
             var year = (int)(index / subdivisions) + 1;
