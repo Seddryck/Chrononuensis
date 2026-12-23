@@ -88,12 +88,11 @@ periods are rejected with `ArgumentOutOfRangeException`.
 ## Custom and fiscal calendar periods
 
 Any calendar whose period implements `ICalendarPeriod` uses the same conversion path. For
-example, an end-labelled fiscal year starting April 1 can be represented using
-its resolved date boundaries.
+example, create an end-labelled fiscal year starting April 1 using `FiscalCalendar`.
 
 ```csharp
-var fiscalYear2025 = new CustomPeriod(
-    new DateOnly(2024, 4, 1), new DateOnly(2025, 4, 1));
+var calendar = new FiscalCalendar(4, 1, FiscalYearLabel.EndYear);
+var fiscalYear2025 = calendar.GetYear(2025);
 var fiscalInstants = fiscalYear2025.ToInstantPeriod(TimeZoneInfo.Utc);
 ```
 
