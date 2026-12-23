@@ -13,6 +13,8 @@ public sealed class PeriodFormat<T> where T : struct
 {
     private readonly Part[] parts;
 
+    internal IEnumerable<string> TokenNames => parts.Where(part => part.Token is not null).Select(part => part.Token!.Name);
+
     private readonly record struct Part(string? Literal, PeriodFormatToken<T>? Token);
 
     public PeriodFormat(string format, IEnumerable<PeriodFormatToken<T>> tokens)
