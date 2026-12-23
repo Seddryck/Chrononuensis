@@ -8,6 +8,8 @@ internal partial class TokenMapper
     public TokenMapper()
         => Initialize();
 
+    internal bool ContainsToken(string token) => _tokenMap.ContainsKey(token);
+
     public FormatToken GetToken(string token)
     {
         if (_tokenMap.ContainsKey(token))
