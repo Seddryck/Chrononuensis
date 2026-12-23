@@ -117,6 +117,24 @@ internal static class PeriodNavigation
         return (int)units;
     }
 
+    internal static DateOnly NavigateWeeks(DateOnly start, int count)
+    {
+        var day = start.DayNumber + ((long)count * 7);
+        if (day < 0 || day > DateOnly.MaxValue.DayNumber)
+            throw new ArgumentOutOfRangeException(nameof(count));
+        return DateOnly.FromDayNumber((int)day);
+    }
+
+    internal static FiscalPeriodComponents NavigateSubdivisions(FiscalPeriodComponents value, int subdivisions, int count)
+    {
+        var index = ((long)(value.Year - 1) * subdivisions) + ((value.Number ?? 1) - 1) + count;
+        if (index < 0 || index >= 9999L * subdivisions)
+            throw new ArgumentOutOfRangeException(nameof(count));
+        var year = (int)(index / subdivisions) + 1;
+        int? number = value.Number is null ? null : (int)(index % subdivisions) + 1;
+        return new(year, number);
+    }
+
     // Both canonical bounds must be representable, including the exclusive end.
     internal static T Validate<T>(T period) where T : struct, INavigablePeriod<T>
     {

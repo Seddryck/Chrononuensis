@@ -63,9 +63,10 @@ The following types implement the `ICalendarPeriod` interface:
 - YearDay
 - CustomPeriod
 - FiscalPeriod
+- RetailPeriod
 - `DefinedPeriod<T>`
 
-Each of these types provides a structured way to represent specific time intervals. A [fiscal calendar]({{ '/docs/fiscal-calendar/' | relative_url }}) defines reusable fiscal-year, subdivision and week values. Consumers can build their own calendar periods using [user-defined period definitions]({{ '/docs/format-specifier/' | relative_url }}#user-defined-period-definitions).
+Each of these types provides a structured way to represent specific time intervals. A [fiscal calendar]({{ '/docs/fiscal-calendar/' | relative_url }}) defines reusable fiscal-year, subdivision and week values. A [retail calendar]({{ '/docs/retail-calendar/' | relative_url }}) provides week-based patterned periods and leap-week handling. Consumers can build their own calendar periods using [user-defined period definitions]({{ '/docs/format-specifier/' | relative_url }}#user-defined-period-definitions).
 
 `MonthDay` and its parser are supported, but `MonthDay` does not implement `ICalendarPeriod` because a month and day without a year do not identify a continuous time span. See [Structures]({{ '/docs/structures/' | relative_url }}) for the complete structure and parser inventory.
 
