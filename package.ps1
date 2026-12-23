@@ -1,26 +1,35 @@
-if (Test-Path "./.publish") {
-    Remove-Item -Recurse -Force "./.publish"
+param(
+    [string]$Version = $env:GitVersion_SemVer,
+    [string]$OutputDirectory = (Join-Path $PSScriptRoot '.packages'),
+    [switch]$NoBuild
+)
+
+$ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    throw 'Specify -Version or set GitVersion_SemVer to a release-compatible version.'
 }
 
-$projects = @(
-  "src/Chrononuensis.Core/Chrononuensis.Core.csproj",
-  "src/Chrononuensis.Cli/Chrononuensis.Cli.csproj"
-)
-$frameworks = @("net8.0", "net9.0")
-$runtimes = ("win-x64", "linux-x64")
+function Invoke-DotNet {
+    & dotnet @args
+    if ($LASTEXITCODE -ne 0) { throw "dotnet $args failed ($LASTEXITCODE)." }
+}
 
+New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
+$OutputDirectory = (Resolve-Path $OutputDirectory).Path
+
+if (-not $NoBuild) {
+    Invoke-DotNet build (Join-Path $PSScriptRoot 'Chrononuensis.sln') "-p:Version=$Version" -c Release --nologo
+}
+
+# These are portable managed packages. Pack the already built net8.0,
+# net9.0 and net10.0 outputs once at the same version.
+$projects = @(
+    'src/Chrononuensis.Periods/Chrononuensis.Periods.csproj',
+    'src/Chrononuensis.Core/Chrononuensis.csproj',
+    'src/Chrononuensis.NodaTime/Chrononuensis.NodaTime.csproj'
+)
 foreach ($project in $projects) {
-    foreach ($framework in $frameworks) {
-        foreach ($runtime in $runtimes) {
-            Write-Host "Building $project for $framework on $runtime ..."
-            dotnet build $project -p:version="$env:GitVersion_SemVer" -c Release -f $framework -r $runtime /p:ContinuousIntegrationBuild=true --nologo
-            if ($project -like "*Chrononuensis.Cli*") {
-                Write-Host "Packaging .exe artifacts $project for $framework on $runtime..."
-                dotnet publish $project -c Release -f $framework -r $runtime --no-self-contained -o ./.publish/$framework/$runtime --no-build --nologo
-                7z a ./.publish/Chrononuensis-$env:GitVersion_SemVer-$framework-$runtime.zip ./.publish/$framework/$runtime/*.*
-            }
-        }
-    }
-    Write-Host "Packaging Nuget $project ..."
-    dotnet pack $project -p:version="$env:GitVersion_SemVer" -c Release --include-symbols --no-build --nologo
-}    
+    Invoke-DotNet pack (Join-Path $PSScriptRoot $project) "-p:Version=$Version" -c Release --include-symbols --no-build --nologo --output $OutputDirectory
+}
+
+& (Join-Path $PSScriptRoot 'tests/PackageConsumers/Test-Packages.ps1') -Version $Version -PackageDirectory $OutputDirectory

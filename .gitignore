@@ -353,3 +353,6 @@ MigrationBackup/
 # Codecod
 codecov.exe
 .coverage/
+
+# Locally packed and validated NuGet artifacts
+/.packages/

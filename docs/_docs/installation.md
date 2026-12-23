@@ -31,6 +31,8 @@ var instants = dates.ToInstantPeriod(TimeZoneInfo.Utc);
 
 Existing `Chrononuensis` consumers continue to install the full package as before. The domain package is restored automatically. No namespace or source API changes are required: the full assembly forwards the moved public types to `Chrononuensis.Periods.dll`, including the existing conversion extensions and recognition interface. The compatibility target is to allow already compiled consumers of version 0.37.0 to use the new package and its transitive dependency without recompilation. Applications that load DLLs manually must deploy both assemblies. Reflection code that depends on the defining assembly name (such as `typeof(CustomPeriod).Assembly`) will now observe the domain assembly rather than the convenience assembly.
 
+For maintainers, `./package.ps1 -Version 0.38.0-local` builds and packs all three packages. It validates the dependency graph and runs isolated NuGet consumers targeting .NET 8, 9 and 10; the compatibility probe is compiled against the published 0.37.0 package and run unchanged against the newly packed version.
+
 ## Add Chrononuensis to a .NET Project
 
 You can install Chrononuensis in an existing .NET project using:
