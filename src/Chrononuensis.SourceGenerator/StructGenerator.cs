@@ -17,6 +17,14 @@ public class StructGenerator : IIncrementalGenerator
         //if (!Debugger.IsAttached)
         //    Debugger.Launch();
 
+        var calendarPeriods = context.SyntaxProvider.ForAttributeWithMetadataName(
+            "Chrononuensis.GenerateCalendarPeriodMethodsAttribute",
+            static (_, _) => true,
+            static (attributeContext, _) => attributeContext.TargetSymbol.Name);
+
+        context.RegisterSourceOutput(calendarPeriods, static (ctx, name) =>
+            ctx.AddSource($"{name}.Period.Methods.g.cs", SourceText.From(GeneratePeriodMethods(name), Encoding.UTF8)));
+
         var yamlFiles = context.AdditionalTextsProvider
             .Where(file => file.Path.EndsWith(".yml"))
             .Collect();
@@ -322,6 +330,11 @@ public class StructGenerator : IIncrementalGenerator
         if (structDefinition.Period == null)
             throw new ArgumentException("Period is required", nameof(structDefinition));
 
+        return GeneratePeriodMethods(structDefinition.Name);
+    }
+
+    private static string GeneratePeriodMethods(string name)
+    {
         string templateContent;
         var assembly = typeof(StructGenerator).Assembly;
         var ns = typeof(StructGenerator).Namespace;
@@ -332,7 +345,7 @@ public class StructGenerator : IIncrementalGenerator
         var scribanTemplate = Template.Parse(templateContent);
         var output = scribanTemplate.Render(new
         {
-            struct_name = structDefinition.Name,
+            struct_name = name,
         });
 
         return output;

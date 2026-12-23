@@ -2,7 +2,8 @@ namespace Chrononuensis;
 
 /// <summary>A fiscal period whose labelled components, calendar and canonical date bounds are retained.</summary>
 /// <remarks>Equality and comparison use canonical date bounds, consistently with other calendar periods.</remarks>
-public readonly struct FiscalPeriod : INavigablePeriod<FiscalPeriod>, IEquatable<FiscalPeriod>, IComparable<FiscalPeriod>, IFormattable
+[GenerateCalendarPeriodMethods]
+public readonly partial struct FiscalPeriod : INavigablePeriod<FiscalPeriod>, IEquatable<FiscalPeriod>, IComparable<FiscalPeriod>, IFormattable
 {
     private readonly FiscalCalendar? calendar;
     private readonly DefinedPeriod<FiscalPeriodComponents>? period;
@@ -30,26 +31,6 @@ public readonly struct FiscalPeriod : INavigablePeriod<FiscalPeriod>, IEquatable
     public DateOnly LastDate => Period.LastDate;
     public DateTime LowerBound => Period.LowerBound;
     public DateTime UpperBound => Period.UpperBound;
-
-    public bool Contains(DateOnly date) => Period.Contains(date);
-    public bool Contains(ICalendarPeriod other) => Period.Contains(other);
-    public bool StrictlyContains(ICalendarPeriod other) => Period.StrictlyContains(other);
-    public bool ContainedBy(ICalendarPeriod other) => Period.ContainedBy(other);
-    public bool StrictlyContainedBy(ICalendarPeriod other) => Period.StrictlyContainedBy(other);
-    public bool Overlaps(ICalendarPeriod other) => Period.Overlaps(other);
-    public bool StrictlyOverlaps(ICalendarPeriod other) => Period.StrictlyOverlaps(other);
-    public bool Meets(ICalendarPeriod other) => Period.Meets(other);
-    public bool Precedes(ICalendarPeriod other) => Period.Precedes(other);
-    public bool Succeeds(ICalendarPeriod other) => Period.Succeeds(other);
-    public bool ImmediatelyPrecedes(ICalendarPeriod other) => Period.ImmediatelyPrecedes(other);
-    public bool ImmediatelySucceeds(ICalendarPeriod other) => Period.ImmediatelySucceeds(other);
-    public bool StartsTogether(ICalendarPeriod other) => Period.StartsTogether(other);
-    public bool EndsTogether(ICalendarPeriod other) => Period.EndsTogether(other);
-    public ICalendarPeriod? Intersect(ICalendarPeriod other) => Period.Intersect(other);
-    public ICalendarPeriod Span(ICalendarPeriod other) => Period.Span(other);
-    public ICalendarPeriod? LeftDifference(ICalendarPeriod other) => Period.LeftDifference(other);
-    public ICalendarPeriod? RightDifference(ICalendarPeriod other) => Period.RightDifference(other);
-    public int Gap(ICalendarPeriod other) => Period.Gap(other);
 
     public FiscalPeriod Next() => Navigate(1);
     public FiscalPeriod Previous() => Navigate(-1);
