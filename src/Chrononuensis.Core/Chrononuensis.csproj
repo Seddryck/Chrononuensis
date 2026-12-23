@@ -5,6 +5,7 @@
   </ItemGroup>
   <PropertyGroup>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <Description>Chrononuensis period parsing, named calendar values, localization and formatting, built on Chrononuensis.Periods.</Description>
   </PropertyGroup>
   <ItemGroup>
     <AdditionalFiles Include="Structs.yml" />
@@ -15,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Chrononuensis.Periods\Chrononuensis.Periods.csproj" />
     <ProjectReference Include="..\Chrononuensis.SourceGenerator\Chrononuensis.SourceGenerator.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false"

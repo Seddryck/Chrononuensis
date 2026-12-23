@@ -7,7 +7,7 @@ namespace Chrononuensis.SourceGenerator.Testing;
 
 public class GeneratorDriverTests
 {
-    private static readonly string SourceDirectory = Path.Combine(TestContext.CurrentContext.TestDirectory, "CoreSources");
+    private static readonly string SourceDirectory = Path.Combine(TestContext.CurrentContext.TestDirectory, "FullPackageSources");
     private static readonly CSharpParseOptions ParseOptions = new(LanguageVersion.CSharp12);
 
     [Test]
@@ -26,8 +26,12 @@ public class GeneratorDriverTests
                 """, ParseOptions));
         var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
             .Split(Path.PathSeparator)
+            .Append(typeof(global::Chrononuensis.ICalendarPeriod).Assembly.Location)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(path => MetadataReference.CreateFromFile(path));
-        var compilation = CSharpCompilation.Create("GeneratedCore", trees, references,
+        // Compile against the real domain assembly, under the same friend
+        // assembly identity as the production convenience package.
+        var compilation = CSharpCompilation.Create("Chrononuensis", trees, references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
         var files = Directory.GetFiles(SourceDirectory, "*.yml")
             .Select(path => new SchemaFile(path, File.ReadAllText(path))).ToArray();
