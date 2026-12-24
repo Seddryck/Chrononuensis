@@ -45,7 +45,8 @@ public class GeneratorDriverTests
         Assert.That(results, Has.Length.EqualTo(3));
         Assert.That(results.All(result => result.Exception is null && result.GeneratedSources.Length > 0), Is.True);
         Assert.That(results.SelectMany(result => result.GeneratedSources).Select(source => source.HintName),
-            Does.Contain("YearMonth.g.cs").And.Contain("ParserFactory.g.cs").And.Contain("Lexer.g.cs"));
+            Does.Contain("YearMonth.g.cs").And.Contain("ParserFactory.g.cs").And.Contain("Lexer.g.cs")
+                .And.Contain("FiscalPeriod.Period.Methods.g.cs").And.Contain("RetailPeriod.Period.Methods.g.cs"));
         using var assembly = new MemoryStream();
         var emitted = output.Emit(assembly);
         Assert.That(emitted.Success, Is.True, string.Join(Environment.NewLine, emitted.Diagnostics));

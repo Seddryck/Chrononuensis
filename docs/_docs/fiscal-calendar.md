@@ -119,4 +119,4 @@ var retailEnd = retail.Parse("FY2023-P12");
 Console.WriteLine(retailEnd.Days); // 42 (six weeks in this 53-week year)
 ```
 
-Choose `[4, 5, 4]` or `[5, 4, 4]` for the other common patterns. This custom definition provides validated `DefinedPeriod<FiscalPeriodComponents>` values. A dedicated retail-calendar profile with built-in retail subdivision navigation is a follow-up to the month-based `FiscalCalendar` API.
+Choose `[4, 5, 4]` or `[5, 4, 4]` for the other common patterns. This custom definition provides validated `DefinedPeriod<FiscalPeriodComponents>` values. For these standard patterns, use the dedicated [RetailCalendar profile]({{ '/docs/retail-calendar/' | relative_url }}) with configurable leap-week allocation and built-in retail subdivision navigation.

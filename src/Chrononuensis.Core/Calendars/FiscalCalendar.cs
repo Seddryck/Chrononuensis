@@ -106,8 +106,14 @@ public sealed class FiscalCalendar
     /// <summary>Gets the number of whole weeks in the labelled fiscal week-year.</summary>
     public int GetWeekCount(int year)
     {
+        var (start, end) = GetWeekYearBounds(year);
+        return (end - start) / 7;
+    }
+
+    internal (int StartDayNumber, int EndDayNumberExclusive) GetWeekYearBounds(int year)
+    {
         var start = GetYearStart(year);
-        return (GetNextWeekYearStart(start) - GetWeekYearStart(start.DayNumber)) / 7;
+        return (GetWeekYearStart(start.DayNumber), GetNextWeekYearStart(start));
     }
 
     public FiscalPeriod Parse(FiscalPeriodKind kind, string input, IFormatProvider? provider = null)
@@ -167,19 +173,21 @@ public sealed class FiscalCalendar
 
     private (DateOnly StartDate, DateOnly EndDateExclusive) ResolveBounds(FiscalPeriodKind kind, FiscalPeriodComponents value)
     {
-        var start = GetYearStart(value.Year);
         if (kind == FiscalPeriodKind.Week)
-        {
-            var weekStart = GetWeekYearStart(start.DayNumber);
-            var weekEnd = GetNextWeekYearStart(start);
-            var first = weekStart + ((value.Number!.Value - 1) * 7);
-            if (first >= weekEnd)
-                throw new ArgumentOutOfRangeException(nameof(value), $"Fiscal week-year {value.Year} has only {(weekEnd - weekStart) / 7} weeks.");
-            return (DateOnly.FromDayNumber(first), DateOnly.FromDayNumber(first + 7));
-        }
+            return ResolveWeekBounds(value);
+        var start = GetYearStart(value.Year);
         var months = MonthsPerPeriod(kind);
         var offset = ((value.Number ?? 1) - 1) * months;
         return (start.AddMonths(offset), start.AddMonths(offset + months));
+    }
+
+    internal (DateOnly StartDate, DateOnly EndDateExclusive) ResolveWeekBounds(FiscalPeriodComponents value)
+    {
+        var (weekStart, weekEnd) = GetWeekYearBounds(value.Year);
+        var first = weekStart + ((value.Number!.Value - 1) * 7);
+        if (first >= weekEnd)
+            throw new ArgumentOutOfRangeException(nameof(value), $"Fiscal week-year {value.Year} has only {(weekEnd - weekStart) / 7} weeks.");
+        return (DateOnly.FromDayNumber(first), DateOnly.FromDayNumber(first + 7));
     }
 
     private DateOnly GetYearStart(int label)
@@ -200,6 +208,12 @@ public sealed class FiscalCalendar
 
     private FiscalPeriod FindWeek(DateOnly date)
     {
+        var (year, week) = GetWeekComponents(date);
+        return GetWeek(year, week);
+    }
+
+    internal (int Year, int Week) GetWeekComponents(DateOnly date)
+    {
         var anchor = new DateOnly(date.Year, StartMonth, StartDay);
         var start = GetWeekYearStart(anchor.DayNumber);
         var next = GetNextWeekYearStart(anchor);
@@ -214,7 +228,7 @@ public sealed class FiscalCalendar
             year++;
             start = next;
         }
-        return GetWeek(year + LabelOffset, ((date.DayNumber - start) / 7) + 1);
+        return (year + LabelOffset, ((date.DayNumber - start) / 7) + 1);
     }
 
     private int GetWeekYearStart(int fiscalStartDayNumber)
