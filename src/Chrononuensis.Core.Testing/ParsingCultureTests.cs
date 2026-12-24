@@ -18,6 +18,45 @@ public class ParsingCultureTests
         Assert.That(YearMonth.Parse(input, format, culture), Is.EqualTo(new YearMonth(2025, expectedMonth)));
     }
 
+    [TestCase("5 январь 2026", "d MMMM yyyy", "ru-RU")]
+    [TestCase("5 января 2026", "d MMMM yyyy", "ru-RU")]
+    [TestCase("январь 05 2026", "MMMM dd yyyy", "ru-RU")]
+    [TestCase("января 05 2026", "MMMM dd yyyy", "ru-RU")]
+    [TestCase("5 tammikuu 2026", "d MMMM yyyy", "fi-FI")]
+    [TestCase("5 tammikuuta 2026", "d MMMM yyyy", "fi-FI")]
+    [TestCase("5 tammi 2026", "d MMM yyyy", "fi-FI")]
+    [TestCase("5 tammik. 2026", "d MMM yyyy", "fi-FI")]
+    [TestCase("5 January 2026", "d MMMM yyyy", "en-US")]
+    public void Parse_MonthDay_AcceptsBothMonthForms(string input, string format, string cultureName)
+        => Assert.That(MonthDay.Parse(input, format, CultureInfo.GetCultureInfo(cultureName)),
+            Is.EqualTo(new MonthDay(1, 5)));
+
+    [TestCase("январь", "ru-RU", 1)]
+    [TestCase("января", "ru-RU", 1)]
+    [TestCase("červenec", "cs-CZ", 7)]
+    [TestCase("července", "cs-CZ", 7)]
+    public void Parse_WithoutDay_AcceptsBothMonthForms(string name, string cultureName, int month)
+        => Assert.That(YearMonth.Parse($"{name} 2026", "MMMM yyyy", CultureInfo.GetCultureInfo(cultureName)),
+            Is.EqualTo(new YearMonth(2026, month)));
+
+    [Test]
+    public void TryParse_CustomMonthNames_PreservesPositionsAcrossEmptyEntries()
+    {
+        var provider = (DateTimeFormatInfo)CultureInfo.InvariantCulture.DateTimeFormat.Clone();
+        var names = provider.MonthNames;
+        names[0] = "";
+        provider.MonthNames = names;
+        var genitives = provider.MonthGenitiveNames;
+        genitives[1] = "Second";
+        provider.MonthGenitiveNames = genitives;
+
+        Assert.That(YearMonth.TryParse("February 2026", "MMMM yyyy", provider, out var ordinary), Is.True);
+        Assert.That(ordinary, Is.EqualTo(new YearMonth(2026, 2)));
+        Assert.That(YearMonth.TryParse("Second 2026", "MMMM yyyy", provider, out var genitive), Is.True);
+        Assert.That(genitive, Is.EqualTo(ordinary));
+        Assert.That(YearMonth.TryParse("Unknown 2026", "MMMM yyyy", provider, out _), Is.False);
+    }
+
     [Test]
     public void Parse_StringAndSpanOverloads_UseSameProvider()
     {

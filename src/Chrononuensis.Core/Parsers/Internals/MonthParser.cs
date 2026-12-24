@@ -16,8 +16,23 @@ internal class MonthParser
         = Primitives.RomanNumeral(1, 12);
 
     public static Parser<char, int> CreateAbbreviation(DateTimeFormatInfo dateTimeFormat)
-        => Primitives.ListParser(dateTimeFormat.AbbreviatedMonthNames);
+        => CreateNameParser(dateTimeFormat.AbbreviatedMonthNames, dateTimeFormat.AbbreviatedMonthGenitiveNames);
 
     public static Parser<char, int> CreateLabel(DateTimeFormatInfo dateTimeFormat)
-        => Primitives.ListParser(dateTimeFormat.MonthNames);
+        => CreateNameParser(dateTimeFormat.MonthNames, dateTimeFormat.MonthGenitiveNames);
+
+    private static Parser<char, int> CreateNameParser(string[] names, string[] genitiveNames)
+    {
+        static IEnumerable<(string Name, int Month)> NumberMonths(string[] values)
+            => values.Select((name, index) => (name, index + 1));
+
+        // Pidgin commits to the first match, so try Finnish "tammikuuta" before "tammikuu".
+        var alternatives = NumberMonths(names)
+            .Union(NumberMonths(genitiveNames))
+            .Where(entry => !string.IsNullOrEmpty(entry.Name))
+            .OrderByDescending(entry => entry.Name.Length)
+            .Select(entry => Parser.Try(Parser.String(entry.Name)).ThenReturn(entry.Month));
+
+        return Parser.OneOf(alternatives);
+    }
 }

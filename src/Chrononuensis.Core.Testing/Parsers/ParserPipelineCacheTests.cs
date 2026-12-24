@@ -67,6 +67,7 @@ public class ParserPipelineCacheTests
         var monthNames = culture.DateTimeFormat.MonthNames;
         monthNames[0] = "FirstMonth";
         culture.DateTimeFormat.MonthNames = monthNames;
+        culture.DateTimeFormat.MonthGenitiveNames = monthNames;
         firstYear = 2100;
 
         Assert.That(parser.TryParse("25-January", format, provider, out var year, out var month), Is.False);

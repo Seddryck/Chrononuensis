@@ -137,6 +137,8 @@ Chrononuensis provides generated structures and matching parsers for the followi
 - Day of year: `j`, `jjj`
 - Day: `d`, `dd`, `{d:RN}`, `{dd:RN}`
 
+`MMM` and `MMMM` accept both ordinary and genitive month names from the supplied culture, with or without a day. For example, `YearMonth.Parse` accepts both `январь 2026` and `января 2026` with `MMMM yyyy` and `ru-RU`.
+
 [More info](https://seddryck.github.io/Chrononuensis/docs/format-specifier/)
 
 ### Optional NodaTime integration
