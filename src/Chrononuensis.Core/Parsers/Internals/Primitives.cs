@@ -88,16 +88,6 @@ internal partial class Primitives
 
     public static Parser<char, int> FourDigitParser() => FourDigits.Select(AccumulateDigits);
 
-    public static Parser<char, int> ListParser(string[] values)
-    {
-        var parsers = values
-                        .Where(abbr => !string.IsNullOrEmpty(abbr))
-                        .Select((abbr, index) => new { abbr, index = index + 1 })
-                        .Select(entry => Parser.Try(Parser.String(entry.abbr)).Select(_ => entry.index));
-
-        return Parser.OneOf(parsers);
-    }
-
     public static Parser<char, Unit> CharParser(char c)
         => Parser.Char(c).IgnoreResult();
 
