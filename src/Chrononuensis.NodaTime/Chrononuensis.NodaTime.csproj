@@ -3,7 +3,7 @@
     <Description>Calendar period shifting with NodaTime for Chrononuensis.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="NodaTime" Version="3.3.7" />
+    <PackageReference Include="NodaTime" Version="3.3.9" />
     <ProjectReference Include="..\Chrononuensis.Core\Chrononuensis.csproj" />
   </ItemGroup>
 </Project>
